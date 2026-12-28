@@ -130,7 +130,7 @@ export const App: React.FC = () => {
       {showHelp && (
         <div className="modal-backdrop" onClick={() => setShowHelp(false)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <h3 style={{ marginTop: 0, color: '#38bdf8' }}>Open CNC Calc v7.0 (MIT)</h3>
+            <h3 style={{ marginTop: 0, color: '#38bdf8' }}>Open CNC Calc v8.0 (MIT)</h3>
             <p style={{ fontSize: 13, color: 'var(--muted)', lineHeight: 1.6 }}>
               • 광고 및 유료 잠금 없이 모든 기능을 무료로 사용할 수 있습니다.<br />
               • <b>안전 주의:</b> 생성된 보정 좌표와 FANUC G코드는 실제 가공 전 반드시 시뮬레이션 및 드라이런(Dry Run)으로 확인하세요.

@@ -5,7 +5,7 @@ import { ToolTipNumber, UnitMode } from '../engine/types';
 import { round } from '../engine/noseR';
 
 type TaperCategory = 'OD' | 'ID' | 'GROOVE' | 'OD_DOUBLE' | 'ID_DOUBLE';
-type DriveMode = 'COORDS' | 'ANGLE' | 'LEN_Z' | 'LEN_X';
+type CoordKey = 't1x' | 't1z' | 't2x' | 't2z';
 
 interface ShapeDef {
   id: number;
@@ -18,38 +18,40 @@ interface ShapeDef {
   defaultTip: ToolTipNumber;
   startBoundary: BoundaryType;
   endBoundary: BoundaryType;
+  /** true이면 T1 X < T2 X (외경 1~4, 내경 5), false이면 T1 X > T2 X (외경 5, 내경 1~4) */
+  xIncreases: boolean;
 }
 
 const SINGLE_OD_SHAPES: ShapeDef[] = [
-  { id: 1, label: '형상 1', pts: '32,35 78,35 122,78 122,120', t1: [122, 78], t2: [78, 35], anglePos: [92, 72], defaultTip: 3, startBoundary: 'FACE', endBoundary: 'CYL' },
-  { id: 2, label: '형상 2', pts: '75,18 75,55 118,92 118,128', t1: [118, 92], t2: [75, 55], anglePos: [90, 86], defaultTip: 3, startBoundary: 'FACE', endBoundary: 'FACE' },
-  { id: 3, label: '형상 3', pts: '24,52 72,52 112,92 152,92', t1: [112, 92], t2: [72, 52], anglePos: [82, 84], defaultTip: 3, startBoundary: 'CYL', endBoundary: 'CYL' },
-  { id: 4, label: '형상 4', pts: '45,25 45,62 92,102 145,102', t1: [92, 102], t2: [45, 62], anglePos: [62, 95], defaultTip: 3, startBoundary: 'CYL', endBoundary: 'FACE' },
-  { id: 5, label: '형상 5', pts: '24,95 66,95 106,55 148,55', t1: [106, 55], t2: [66, 95], anglePos: [76, 65], defaultTip: 4, startBoundary: 'CYL', endBoundary: 'CYL' },
+  { id: 1, label: '형상 1', pts: '32,35 78,35 122,78 122,120', t1: [122, 78], t2: [78, 35], anglePos: [92, 72], defaultTip: 3, startBoundary: 'FACE', endBoundary: 'CYL', xIncreases: true },
+  { id: 2, label: '형상 2', pts: '75,18 75,55 118,92 118,128', t1: [118, 92], t2: [75, 55], anglePos: [90, 86], defaultTip: 3, startBoundary: 'FACE', endBoundary: 'FACE', xIncreases: true },
+  { id: 3, label: '형상 3', pts: '24,52 72,52 112,92 152,92', t1: [112, 92], t2: [72, 52], anglePos: [82, 84], defaultTip: 3, startBoundary: 'CYL', endBoundary: 'CYL', xIncreases: true },
+  { id: 4, label: '형상 4', pts: '45,25 45,62 92,102 145,102', t1: [92, 102], t2: [45, 62], anglePos: [62, 95], defaultTip: 3, startBoundary: 'CYL', endBoundary: 'FACE', xIncreases: true },
+  { id: 5, label: '형상 5', pts: '24,95 66,95 106,55 148,55', t1: [106, 55], t2: [66, 95], anglePos: [76, 65], defaultTip: 4, startBoundary: 'CYL', endBoundary: 'CYL', xIncreases: false },
 ];
 
 const SINGLE_ID_SHAPES: ShapeDef[] = [
-  { id: 1, label: '형상 1', pts: '115,25 115,65 72,105 26,105', t1: [115, 65], t2: [72, 105], anglePos: [84, 76], defaultTip: 2, startBoundary: 'FACE', endBoundary: 'CYL' },
-  { id: 2, label: '형상 2', pts: '115,18 115,52 72,90 72,126', t1: [115, 52], t2: [72, 90], anglePos: [84, 64], defaultTip: 2, startBoundary: 'FACE', endBoundary: 'FACE' },
-  { id: 3, label: '형상 3', pts: '150,52 108,52 68,92 22,92', t1: [108, 52], t2: [68, 92], anglePos: [78, 64], defaultTip: 2, startBoundary: 'CYL', endBoundary: 'CYL' },
-  { id: 4, label: '형상 4', pts: '148,40 100,40 52,82 52,122', t1: [100, 40], t2: [52, 82], anglePos: [66, 52], defaultTip: 2, startBoundary: 'CYL', endBoundary: 'FACE' },
-  { id: 5, label: '형상 5', pts: '150,95 106,95 66,55 24,55', t1: [106, 95], t2: [66, 55], anglePos: [76, 86], defaultTip: 1, startBoundary: 'CYL', endBoundary: 'CYL' },
+  { id: 1, label: '형상 1', pts: '115,25 115,65 72,105 26,105', t1: [115, 65], t2: [72, 105], anglePos: [84, 76], defaultTip: 2, startBoundary: 'FACE', endBoundary: 'CYL', xIncreases: false },
+  { id: 2, label: '형상 2', pts: '115,18 115,52 72,90 72,126', t1: [115, 52], t2: [72, 90], anglePos: [84, 64], defaultTip: 2, startBoundary: 'FACE', endBoundary: 'FACE', xIncreases: false },
+  { id: 3, label: '형상 3', pts: '150,52 108,52 68,92 22,92', t1: [108, 52], t2: [68, 92], anglePos: [78, 64], defaultTip: 2, startBoundary: 'CYL', endBoundary: 'CYL', xIncreases: false },
+  { id: 4, label: '형상 4', pts: '148,40 100,40 52,82 52,122', t1: [100, 40], t2: [52, 82], anglePos: [66, 52], defaultTip: 2, startBoundary: 'CYL', endBoundary: 'FACE', xIncreases: false },
+  { id: 5, label: '형상 5', pts: '150,95 106,95 66,55 24,55', t1: [106, 95], t2: [66, 55], anglePos: [76, 86], defaultTip: 1, startBoundary: 'CYL', endBoundary: 'CYL', xIncreases: true },
 ];
 
 const GROOVE_SHAPES: ShapeDef[] = SINGLE_OD_SHAPES.slice(0, 4).map((s) => ({ ...s, defaultTip: 8 }));
 
 const DOUBLE_OD_SHAPES: ShapeDef[] = [
-  { id: 1, label: '형상 1', pts: '20,38 66,38 92,68 128,88 128,125', t1: [128, 88], t2: [92, 68], t3: [66, 38], anglePos: [92, 86], defaultTip: 3, startBoundary: 'FACE', endBoundary: 'CYL' },
-  { id: 2, label: '형상 2', pts: '72,16 72,48 98,74 134,92 134,126', t1: [134, 92], t2: [98, 74], t3: [72, 48], anglePos: [98, 90], defaultTip: 3, startBoundary: 'FACE', endBoundary: 'FACE' },
-  { id: 3, label: '형상 3', pts: '20,42 66,42 94,72 128,94 160,94', t1: [128, 94], t2: [94, 72], t3: [66, 42], anglePos: [94, 92], defaultTip: 3, startBoundary: 'CYL', endBoundary: 'CYL' },
-  { id: 4, label: '형상 4', pts: '58,22 58,64 88,88 122,106 160,106', t1: [122, 106], t2: [88, 88], t3: [58, 64], anglePos: [88, 104], defaultTip: 3, startBoundary: 'CYL', endBoundary: 'FACE' },
+  { id: 1, label: '형상 1', pts: '20,38 66,38 92,68 128,88 128,125', t1: [128, 88], t2: [92, 68], t3: [66, 38], anglePos: [92, 86], defaultTip: 3, startBoundary: 'FACE', endBoundary: 'CYL', xIncreases: true },
+  { id: 2, label: '형상 2', pts: '72,16 72,48 98,74 134,92 134,126', t1: [134, 92], t2: [98, 74], t3: [72, 48], anglePos: [98, 90], defaultTip: 3, startBoundary: 'FACE', endBoundary: 'FACE', xIncreases: true },
+  { id: 3, label: '형상 3', pts: '20,42 66,42 94,72 128,94 160,94', t1: [128, 94], t2: [94, 72], t3: [66, 42], anglePos: [94, 92], defaultTip: 3, startBoundary: 'CYL', endBoundary: 'CYL', xIncreases: true },
+  { id: 4, label: '형상 4', pts: '58,22 58,64 88,88 122,106 160,106', t1: [122, 106], t2: [88, 88], t3: [58, 64], anglePos: [88, 104], defaultTip: 3, startBoundary: 'CYL', endBoundary: 'FACE', xIncreases: true },
 ];
 
 const DOUBLE_ID_SHAPES: ShapeDef[] = [
-  { id: 1, label: '형상 1', pts: '118,22 118,64 86,84 60,110 18,110', t1: [118, 64], t2: [86, 84], t3: [60, 110], anglePos: [86, 74], defaultTip: 2, startBoundary: 'FACE', endBoundary: 'CYL' },
-  { id: 2, label: '형상 2', pts: '118,16 118,48 88,68 62,92 62,126', t1: [118, 48], t2: [88, 68], t3: [62, 92], anglePos: [88, 58], defaultTip: 2, startBoundary: 'FACE', endBoundary: 'FACE' },
-  { id: 3, label: '형상 3', pts: '160,52 122,52 92,72 64,98 20,98', t1: [122, 52], t2: [92, 72], t3: [64, 98], anglePos: [92, 62], defaultTip: 2, startBoundary: 'CYL', endBoundary: 'CYL' },
-  { id: 4, label: '형상 4', pts: '160,44 120,44 90,64 62,88 62,124', t1: [120, 44], t2: [90, 64], t3: [62, 88], anglePos: [90, 54], defaultTip: 2, startBoundary: 'CYL', endBoundary: 'FACE' },
+  { id: 1, label: '형상 1', pts: '118,22 118,64 86,84 60,110 18,110', t1: [118, 64], t2: [86, 84], t3: [60, 110], anglePos: [86, 74], defaultTip: 2, startBoundary: 'FACE', endBoundary: 'CYL', xIncreases: false },
+  { id: 2, label: '형상 2', pts: '118,16 118,48 88,68 62,92 62,126', t1: [118, 48], t2: [88, 68], t3: [62, 92], anglePos: [88, 58], defaultTip: 2, startBoundary: 'FACE', endBoundary: 'FACE', xIncreases: false },
+  { id: 3, label: '형상 3', pts: '160,52 122,52 92,72 64,98 20,98', t1: [122, 52], t2: [92, 72], t3: [64, 98], anglePos: [92, 62], defaultTip: 2, startBoundary: 'CYL', endBoundary: 'CYL', xIncreases: false },
+  { id: 4, label: '형상 4', pts: '160,44 120,44 90,64 62,88 62,124', t1: [120, 44], t2: [90, 64], t3: [62, 88], anglePos: [90, 54], defaultTip: 2, startBoundary: 'CYL', endBoundary: 'FACE', xIncreases: false },
 ];
 
 const ToolIconSvg: React.FC<{ category: TaperCategory }> = ({ category }) => {
@@ -85,28 +87,34 @@ interface TaperViewProps {
   onRegisterBack?: (handler: (() => boolean) | null) => void;
 }
 
-const cleanSignedNum = (v: string) => v.replace(/[^0-9.\-+]/g, '');
+const cleanSignedNum = (v: string) => v.replace(/[^0-9.\-]/g, '');
+const cleanUnsignedNum = (v: string) => v.replace(/[^0-9.]/g, '');
+const parseNum = (v: string): number => {
+  const t = v.trim();
+  if (t === '' || t === '-' || t === '.' || t === '-.') return NaN;
+  return parseFloat(t);
+};
 
 export const TaperView: React.FC<TaperViewProps> = ({ unit, onRegisterBack }) => {
   const [category, setCategory] = useState<TaperCategory>('OD');
   const [reverseDir, setReverseDir] = useState(false);
   const [selectedShape, setSelectedShape] = useState<ShapeDef | null>(null);
 
-  const [t1x, setT1x] = useState('40');
+  const [t1x, setT1x] = useState('');
   const [t1z, setT1z] = useState('0');
   const [t1r, setT1r] = useState('');
 
-  const [t2x, setT2x] = useState('50');
+  const [t2x, setT2x] = useState('');
   const [t2z, setT2z] = useState('');
   const [t2r, setT2r] = useState('');
 
-  const [t3x, setT3x] = useState('60');
-  const [t3z, setT3z] = useState('-15');
+  const [t3x, setT3x] = useState('');
+  const [t3z, setT3z] = useState('');
 
   const [angle, setAngle] = useState('45');
   const [lenZ, setLenZ] = useState('');
   const [lenX, setLenX] = useState('');
-  const [driveMode, setDriveMode] = useState<DriveMode>('ANGLE');
+  const [autoField, setAutoField] = useState<CoordKey | null>(null);
 
   const [useMargin, setUseMargin] = useState(false);
   const [zMargin, setZMargin] = useState('0.1');
@@ -114,15 +122,12 @@ export const TaperView: React.FC<TaperViewProps> = ({ unit, onRegisterBack }) =>
   const [noseR, setNoseR] = useState('0.8');
   const [tip, setTip] = useState<ToolTipNumber>(3);
   const [reverseNose, setReverseNose] = useState(false);
-  const [solveTarget, setSolveTarget] = useState<'T2Z' | 'T2X'>('T2Z');
 
   const [singleRes, setSingleRes] = useState<ReturnType<typeof calculateTaper> | null>(null);
   const [doubleRes, setDoubleRes] = useState<ReturnType<typeof calculateDoubleTaper> | null>(null);
-  const [solvedInfo, setSolvedInfo] = useState<{ x2: number; z2: number } | null>(null);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
 
-  // 안드로이드 뒤로가기 키: 계산 화면 -> 형상 선택창 복귀
   useEffect(() => {
     if (!onRegisterBack) return;
     onRegisterBack(() => {
@@ -149,6 +154,174 @@ export const TaperView: React.FC<TaperViewProps> = ({ unit, onRegisterBack }) =>
   const isDouble = category === 'OD_DOUBLE' || category === 'ID_DOUBLE';
   const side = category === 'ID' || category === 'ID_DOUBLE' ? 'ID' : 'OD';
 
+  /**
+   * 실시간 자동 계산 핵심 로직:
+   * 4개 좌표(t1x, t1z, t2x, t2z) 중 3개가 입력되고 각도가 있으면 남은 1칸을 즉시 계산해서 기입.
+   * 또한 방금 자동 기입된 칸(autoField)은 각도나 다른 3칸을 수정할 때마다 실시간으로 따라 갱신됨.
+   */
+  const syncRealtime = (
+    next: { t1x: string; t1z: string; t2x: string; t2z: string; angle: string },
+    edited: CoordKey | 'angle' | 'lenZ' | 'lenX',
+    nextAutoField: CoordKey | null
+  ) => {
+    if (!selectedShape || isDouble) return;
+
+    const xSign = selectedShape.xIncreases ? 1 : -1;
+    const zSign = reverseDir ? 1 : -1; // 정방향이면 T2 Z < T1 Z (-1)
+
+    const vals: Record<CoordKey, number> = {
+      t1x: parseNum(next.t1x),
+      t1z: parseNum(next.t1z),
+      t2x: parseNum(next.t2x),
+      t2z: parseNum(next.t2z),
+    };
+    const ang = parseNum(next.angle);
+
+    // 사용자가 4칸 중 하나를 직접 수정했다면, 그 칸은 더 이상 자동기입 칸이 아님
+    let targetAuto = nextAutoField;
+    if (edited === 't1x' || edited === 't1z' || edited === 't2x' || edited === 't2z') {
+      if (targetAuto === edited) targetAuto = null;
+    }
+
+    // 비어있는 칸 찾기 (단, 방금 사용자가 지운 칸은 즉시 채우지 않고 다른 칸이나 각도를 건드릴 때 채움)
+    const keys: CoordKey[] = ['t1x', 't1z', 't2x', 't2z'];
+    const emptyKeys = keys.filter((k) => Number.isNaN(vals[k]));
+
+    // 케이스 A: 정확히 1칸이 비어있고 각도가 유효하며, 방금 그 빈 칸을 직접 지우는 중이 아닐 때
+    let solveKey: CoordKey | null = null;
+    if (emptyKeys.length === 1 && emptyKeys[0] !== edited && !Number.isNaN(ang) && ang > 0 && ang < 90) {
+      solveKey = emptyKeys[0];
+    } else if (
+      emptyKeys.length === 0 &&
+      targetAuto !== null &&
+      targetAuto !== edited &&
+      !Number.isNaN(ang) &&
+      ang > 0 &&
+      ang < 90
+    ) {
+      // 이미 3칸+각도로 자동 기입된 상태에서 각도나 다른 3칸을 바꾼 경우 -> 자동 기입 칸을 실시간 재계산!
+      solveKey = targetAuto;
+    }
+
+    if (solveKey) {
+      const tanA = Math.tan((ang * Math.PI) / 180);
+      if (solveKey === 't1x' && !Number.isNaN(vals.t2x) && !Number.isNaN(vals.t1z) && !Number.isNaN(vals.t2z)) {
+        const dz = Math.abs(vals.t2z - vals.t1z);
+        if (dz > 0) {
+          const dx = 2 * dz * tanA;
+          const resX1 = round(vals.t2x - xSign * dx, 3);
+          setT1x(String(resX1));
+          setLenZ(String(round(dz, 3)));
+          setLenX(String(round(dx, 3)));
+          setAutoField('t1x');
+          return;
+        }
+      } else if (solveKey === 't2x' && !Number.isNaN(vals.t1x) && !Number.isNaN(vals.t1z) && !Number.isNaN(vals.t2z)) {
+        const dz = Math.abs(vals.t2z - vals.t1z);
+        if (dz > 0) {
+          const dx = 2 * dz * tanA;
+          const resX2 = round(vals.t1x + xSign * dx, 3);
+          setT2x(String(resX2));
+          setLenZ(String(round(dz, 3)));
+          setLenX(String(round(dx, 3)));
+          setAutoField('t2x');
+          return;
+        }
+      } else if (solveKey === 't2z' && !Number.isNaN(vals.t1x) && !Number.isNaN(vals.t2x) && !Number.isNaN(vals.t1z)) {
+        const dx = Math.abs(vals.t2x - vals.t1x);
+        if (dx > 0) {
+          const dz = (dx / 2) / tanA;
+          const resZ2 = round(vals.t1z + zSign * dz, 3);
+          setT2z(String(resZ2));
+          setLenZ(String(round(dz, 3)));
+          setLenX(String(round(dx, 3)));
+          setAutoField('t2z');
+          return;
+        }
+      } else if (solveKey === 't1z' && !Number.isNaN(vals.t1x) && !Number.isNaN(vals.t2x) && !Number.isNaN(vals.t2z)) {
+        const dx = Math.abs(vals.t2x - vals.t1x);
+        if (dx > 0) {
+          const dz = (dx / 2) / tanA;
+          const resZ1 = round(vals.t2z - zSign * dz, 3);
+          setT1z(String(resZ1));
+          setLenZ(String(round(dz, 3)));
+          setLenX(String(round(dx, 3)));
+          setAutoField('t1z');
+          return;
+        }
+      }
+    }
+
+    // 케이스 B: 4칸 모두 사용자가 직접 입력한 상태
+    if (emptyKeys.length === 0) {
+      const dx = Math.abs(vals.t2x - vals.t1x);
+      const dz = Math.abs(vals.t2z - vals.t1z);
+      if (dx > 0 && dz > 0) {
+        if (edited === 'angle' && !Number.isNaN(ang) && ang > 0 && ang < 90) {
+          // 4칸이 다 채워진 상태에서 각도를 직접 바꾸면 T2 Z를 각도에 맞춰 갱신
+          const newDz = (dx / 2) / Math.tan((ang * Math.PI) / 180);
+          const resZ2 = round(vals.t1z + zSign * newDz, 3);
+          setT2z(String(resZ2));
+          setLenZ(String(round(newDz, 3)));
+          setLenX(String(round(dx, 3)));
+          setAutoField('t2z');
+        } else {
+          // 좌표를 직접 바꿨으면 각도·길이·X(H) 실시간 역산
+          const newAng = round((Math.atan2(dx / 2, dz) * 180) / Math.PI, 3);
+          setAngle(String(newAng));
+          setLenZ(String(round(dz, 3)));
+          setLenX(String(round(dx, 3)));
+          setAutoField(null);
+        }
+      }
+    } else {
+      setAutoField(targetAuto);
+    }
+  };
+
+  const onCoordChange = (key: CoordKey, raw: string) => {
+    const val = key === 't1x' || key === 't2x' ? cleanUnsignedNum(raw) : cleanSignedNum(raw);
+    const next = { t1x, t1z, t2x, t2z, angle, [key]: val };
+    if (key === 't1x') setT1x(val);
+    if (key === 't1z') setT1z(val);
+    if (key === 't2x') setT2x(val);
+    if (key === 't2z') setT2z(val);
+    syncRealtime(next, key, autoField);
+  };
+
+  const onAngleChange = (raw: string) => {
+    const val = cleanUnsignedNum(raw);
+    setAngle(val);
+    syncRealtime({ t1x, t1z, t2x, t2z, angle: val }, 'angle', autoField);
+  };
+
+  const onLenZChange = (raw: string) => {
+    const val = cleanUnsignedNum(raw);
+    setLenZ(val);
+    const dz = parseNum(val);
+    const z1 = parseNum(t1z);
+    if (!Number.isNaN(dz) && dz > 0 && !Number.isNaN(z1)) {
+      const zSign = reverseDir ? 1 : -1;
+      const newZ2 = String(round(z1 + zSign * dz, 3));
+      setT2z(newZ2);
+      syncRealtime({ t1x, t1z, t2x, t2z: newZ2, angle }, 'lenZ', autoField);
+    }
+  };
+
+  const onLenXChange = (raw: string) => {
+    const val = cleanUnsignedNum(raw);
+    setLenX(val);
+    const dx = parseNum(val);
+    const x1 = parseNum(t1x);
+    if (!selectedShape || Number.isNaN(dx) || dx <= 0) return;
+    const xSign = selectedShape.xIncreases ? 1 : -1;
+    if (!Number.isNaN(x1)) {
+      const newX2 = String(round(x1 + xSign * dx, 3));
+      setT2x(newX2);
+      syncRealtime({ t1x, t1z, t2x: newX2, t2z, angle }, 'lenX', autoField);
+    }
+  };
+
   const selectCategory = (cat: TaperCategory) => {
     setCategory(cat);
     setSelectedShape(null);
@@ -160,6 +333,7 @@ export const TaperView: React.FC<TaperViewProps> = ({ unit, onRegisterBack }) =>
   const openShape = (sh: ShapeDef) => {
     setSelectedShape(sh);
     setTip(sh.defaultTip);
+    setAutoField(null);
     setSingleRes(null);
     setDoubleRes(null);
     setError('');
@@ -177,114 +351,84 @@ export const TaperView: React.FC<TaperViewProps> = ({ unit, onRegisterBack }) =>
     setAngle('45');
     setLenZ('');
     setLenX('');
-    setDriveMode('ANGLE');
+    setAutoField(null);
     setSingleRes(null);
     setDoubleRes(null);
-    setSolvedInfo(null);
     setError('');
   };
 
   const runCalculation = (override?: {
-    x1?: string; z1?: string; x2?: string; z2?: string; x3?: string; z3?: string; ang?: string; nr?: string; mode?: DriveMode;
+    x1?: string; z1?: string; x2?: string; z2?: string; x3?: string; z3?: string; ang?: string; nr?: string;
   }) => {
     if (!selectedShape) return;
     setError('');
     try {
-      const x1 = parseFloat(override?.x1 ?? t1x);
-      const z1 = parseFloat(override?.z1 ?? t1z);
-      const safeZ1 = Number.isNaN(z1) ? 0 : z1;
-      let x2 = parseFloat(override?.x2 ?? t2x);
-      let z2 = parseFloat(override?.z2 ?? t2z);
-      const ang = parseFloat(override?.ang ?? angle);
-      const lZ = Math.abs(parseFloat(lenZ));
-      const lX = Math.abs(parseFloat(lenX));
-      const nr = parseFloat(override?.nr ?? noseR) || 0;
-      const activeMode = override?.mode ?? driveMode;
-
-      if (Number.isNaN(x1)) throw new Error('T1 X 값을 입력해 주세요.');
+      let x1 = parseNum(override?.x1 ?? t1x);
+      let z1 = parseNum(override?.z1 ?? t1z);
+      let x2 = parseNum(override?.x2 ?? t2x);
+      let z2 = parseNum(override?.z2 ?? t2z);
+      const ang = parseNum(override?.ang ?? angle);
+      const nr = parseNum(override?.nr ?? noseR) || 0;
 
       if (!isDouble) {
-        if (activeMode === 'ANGLE') {
+        const xSign = selectedShape.xIncreases ? 1 : -1;
+        const zSign = reverseDir ? 1 : -1;
+
+        // 4칸 중 1칸이 비어있으면 각도로 자동 완성
+        const missing = [
+          Number.isNaN(x1) ? 't1x' : null,
+          Number.isNaN(z1) ? 't1z' : null,
+          Number.isNaN(x2) ? 't2x' : null,
+          Number.isNaN(z2) ? 't2z' : null,
+        ].filter(Boolean) as CoordKey[];
+
+        if (missing.length === 1) {
           if (Number.isNaN(ang) || ang <= 0 || ang >= 90) {
-            throw new Error('각도는 0°보다 크고 90°보다 작아야 합니다.');
+            throw new Error('빈 좌표를 자동 계산하려면 각도(0~90°)를 입력해 주세요.');
           }
           const tanA = Math.tan((ang * Math.PI) / 180);
-          if (solveTarget === 'T2Z' && !Number.isNaN(x2)) {
-            // 입력한 각도대로 T2 Z 강제 재계산!
-            const dr = Math.abs(x2 - x1) / 2;
-            const dz = dr / tanA;
-            z2 = round(reverseDir ? safeZ1 + dz : safeZ1 - dz, 3);
-            setT2z(String(z2));
-            setLenZ(String(round(dz, 3)));
-            setLenX(String(round(Math.abs(x2 - x1), 3)));
-          } else if (!Number.isNaN(z2)) {
-            // 입력한 각도대로 T2 X 강제 재계산!
-            const dz = Math.abs(z2 - safeZ1);
-            const dr = dz * tanA;
-            x2 = round(side === 'OD' ? x1 + dr * 2 : x1 - dr * 2, 3);
+          const m = missing[0];
+          if (m === 't1x') {
+            x1 = round(x2 - xSign * (2 * Math.abs(z2 - z1) * tanA), 3);
+            setT1x(String(x1));
+            setAutoField('t1x');
+          } else if (m === 't2x') {
+            x2 = round(x1 + xSign * (2 * Math.abs(z2 - z1) * tanA), 3);
             setT2x(String(x2));
-            setLenZ(String(round(dz, 3)));
-            setLenX(String(round(dr * 2, 3)));
-          } else {
-            throw new Error('각도로 계산하려면 T2 X 또는 T2 Z 중 하나를 입력해 주세요.');
-          }
-        } else if (activeMode === 'LEN_Z') {
-          if (Number.isNaN(lZ) || lZ <= 0) throw new Error('길이(Z ↔)를 입력해 주세요.');
-          z2 = round(reverseDir ? safeZ1 + lZ : safeZ1 - lZ, 3);
-          setT2z(String(z2));
-          if (Number.isNaN(x2) && !Number.isNaN(ang) && ang > 0 && ang < 90) {
-            const dr = lZ * Math.tan((ang * Math.PI) / 180);
-            x2 = round(side === 'OD' ? x1 + dr * 2 : x1 - dr * 2, 3);
-            setT2x(String(x2));
-          }
-        } else if (activeMode === 'LEN_X') {
-          if (Number.isNaN(lX) || lX <= 0) throw new Error('X(H) 값을 입력해 주세요.');
-          x2 = round(side === 'OD' ? x1 + lX : x1 - lX, 3);
-          setT2x(String(x2));
-          if (Number.isNaN(z2) && !Number.isNaN(ang) && ang > 0 && ang < 90) {
-            const dz = (lX / 2) / Math.tan((ang * Math.PI) / 180);
-            z2 = round(reverseDir ? safeZ1 + dz : safeZ1 - dz, 3);
+            setAutoField('t2x');
+          } else if (m === 't2z') {
+            z2 = round(z1 + zSign * ((Math.abs(x2 - x1) / 2) / tanA), 3);
             setT2z(String(z2));
+            setAutoField('t2z');
+          } else if (m === 't1z') {
+            z1 = round(z2 - zSign * ((Math.abs(x2 - x1) / 2) / tanA), 3);
+            setT1z(String(z1));
+            setAutoField('t1z');
           }
-        } else {
-          // COORDS 모드: T1 X, T1 Z, T2 X, T2 Z 직접 좌표 우선
-          if (Number.isNaN(z2) && !Number.isNaN(x2) && !Number.isNaN(ang) && ang > 0 && ang < 90) {
-            const dz = (Math.abs(x2 - x1) / 2) / Math.tan((ang * Math.PI) / 180);
-            z2 = round(reverseDir ? safeZ1 + dz : safeZ1 - dz, 3);
-            setT2z(String(z2));
-          } else if (Number.isNaN(x2) && !Number.isNaN(z2) && !Number.isNaN(ang) && ang > 0 && ang < 90) {
-            const dr = Math.abs(z2 - safeZ1) * Math.tan((ang * Math.PI) / 180);
-            x2 = round(side === 'OD' ? x1 + dr * 2 : x1 - dr * 2, 3);
-            setT2x(String(x2));
-          }
+        } else if (missing.length > 1) {
+          throw new Error('T1/T2 좌표 중 최소 3칸과 각도를 입력해 주세요.');
         }
 
-        if (Number.isNaN(x2) || Number.isNaN(z2)) {
-          throw new Error('T2 X, T2 Z 또는 각도를 입력해 주세요.');
-        }
+        setLenZ(String(round(Math.abs(z2 - z1), 3)));
+        setLenX(String(round(Math.abs(x2 - x1), 3)));
 
         const res = calculateTaper({
           side,
           startX: x1,
           endX: x2,
-          startZ: safeZ1,
+          startZ: z1,
           endZ: z2,
           tool: { noseRadius: nr, tipNumber: tip },
           startBoundary: selectedShape.startBoundary,
           endBoundary: selectedShape.endBoundary,
-          zMargin: useMargin ? parseFloat(zMargin) || 0 : 0,
+          zMargin: useMargin ? parseNum(zMargin) || 0 : 0,
           stockAllowance: cutType === 'Rgh' ? 0.2 : 0,
           reverseNose,
           feedRate: cutType === 'Fin' ? 0.1 : 0.22,
         });
 
-        // COORDS로 계산했을 때 역산된 각도를 각도 칸에도 동기화
-        if (activeMode === 'COORDS') {
-          setAngle(String(res.angleDeg));
-        }
-
-        const r1v = parseFloat(t1r);
-        const r2v = parseFloat(t2r);
+        const r1v = parseNum(t1r);
+        const r2v = parseNum(t2r);
         if (!Number.isNaN(r1v) && r1v > 0) {
           res.gcode = res.gcode.replace(
             `G01 X${res.compensatedStart.x.toFixed(3)}`,
@@ -295,23 +439,17 @@ export const TaperView: React.FC<TaperViewProps> = ({ unit, onRegisterBack }) =>
           res.gcode += ` ,R${r2v.toFixed(2)}`;
         }
 
-        setSolvedInfo({ x2, z2 });
         setSingleRes(res);
         setDoubleRes(null);
       } else {
-        const x3 = parseFloat(override?.x3 ?? t3x);
-        const z3 = parseFloat(override?.z3 ?? t3z);
-        if (Number.isNaN(x2) || Number.isNaN(z2) || Number.isNaN(x3) || Number.isNaN(z3)) {
+        const x3 = parseNum(override?.x3 ?? t3x);
+        const z3 = parseNum(override?.z3 ?? t3z);
+        if (Number.isNaN(x1) || Number.isNaN(z1) || Number.isNaN(x2) || Number.isNaN(z2) || Number.isNaN(x3) || Number.isNaN(z3)) {
           throw new Error('2중 테이퍼는 T1, T2, T3의 X·Z 값을 모두 입력해 주세요.');
         }
         const dres = calculateDoubleTaper({
           side,
-          x1,
-          z1: safeZ1,
-          x2,
-          z2,
-          x3,
-          z3,
+          x1, z1, x2, z2, x3, z3,
           tool: { noseRadius: nr, tipNumber: tip },
           feedRate: cutType === 'Fin' ? 0.1 : 0.22,
         });
@@ -328,12 +466,12 @@ export const TaperView: React.FC<TaperViewProps> = ({ unit, onRegisterBack }) =>
   const fillExample = () => {
     if (side === 'OD') {
       setT1x('40'); setT1z('0'); setT2x('50'); setT2z('-5'); setT3x('60'); setT3z('-15'); setAngle('45'); setNoseR('0.8');
-      setDriveMode('ANGLE');
-      runCalculation({ x1: '40', z1: '0', x2: '50', z2: '-5', x3: '60', z3: '-15', ang: '45', nr: '0.8', mode: 'ANGLE' });
+      setAutoField(null);
+      runCalculation({ x1: '40', z1: '0', x2: '50', z2: '-5', x3: '60', z3: '-15', ang: '45', nr: '0.8' });
     } else {
       setT1x('50'); setT1z('0'); setT2x('40'); setT2z('-5'); setT3x('30'); setT3z('-15'); setAngle('45'); setNoseR('0.4');
-      setDriveMode('ANGLE');
-      runCalculation({ x1: '50', z1: '0', x2: '40', z2: '-5', x3: '30', z3: '-15', ang: '45', nr: '0.4', mode: 'ANGLE' });
+      setAutoField(null);
+      runCalculation({ x1: '50', z1: '0', x2: '40', z2: '-5', x3: '30', z3: '-15', ang: '45', nr: '0.4' });
     }
   };
 
@@ -403,90 +541,58 @@ export const TaperView: React.FC<TaperViewProps> = ({ unit, onRegisterBack }) =>
 
             <div className="inline-row">
               <span className="pt-label" style={{ color: '#facc15' }}>T1</span>
-              <div className="ul-field">
+              <div className={`ul-field ${autoField === 't1x' ? 'auto-filled' : ''}`}>
                 <span>X</span>
-                <input type="text" placeholder="작은 값" value={t1x} onChange={(e) => setT1x(cleanSignedNum(e.target.value))} />
+                <input type="text" inputMode="decimal" placeholder="작은 값" value={t1x} onChange={(e) => onCoordChange('t1x', e.target.value)} />
               </div>
-              <div className="ul-field">
+              <div className={`ul-field ${autoField === 't1z' ? 'auto-filled' : ''}`}>
                 <span>Z</span>
-                <input type="text" placeholder="0" value={t1z} onChange={(e) => setT1z(cleanSignedNum(e.target.value))} />
+                <input type="text" inputMode="decimal" placeholder="0" value={t1z} onChange={(e) => onCoordChange('t1z', e.target.value)} />
               </div>
               <div className="ul-field">
                 <span>R</span>
-                <input type="text" placeholder="-" value={t1r} onChange={(e) => setT1r(cleanSignedNum(e.target.value))} />
+                <input type="text" inputMode="decimal" placeholder="-" value={t1r} onChange={(e) => setT1r(cleanUnsignedNum(e.target.value))} />
               </div>
             </div>
 
             <div className="inline-row">
               <span className="pt-label" style={{ color: '#38bdf8' }}>T2</span>
-              <div className="ul-field">
+              <div className={`ul-field ${autoField === 't2x' ? 'auto-filled' : ''}`}>
                 <span>X</span>
-                <input type="text" placeholder="큰 값" value={t2x} onChange={(e) => { setT2x(cleanSignedNum(e.target.value)); }} />
+                <input type="text" inputMode="decimal" placeholder="큰 값" value={t2x} onChange={(e) => onCoordChange('t2x', e.target.value)} />
               </div>
-              <div className="ul-field">
+              <div className={`ul-field ${autoField === 't2z' ? 'auto-filled' : ''}`}>
                 <span>Z</span>
-                <input
-                  type="text"
-                  placeholder="-5"
-                  value={t2z}
-                  onChange={(e) => {
-                    setT2z(cleanSignedNum(e.target.value));
-                    setDriveMode('COORDS');
-                  }}
-                />
+                <input type="text" inputMode="decimal" placeholder="-값 입력" value={t2z} onChange={(e) => onCoordChange('t2z', e.target.value)} />
               </div>
               <div className="ul-field">
                 <span>R</span>
-                <input type="text" placeholder="-" value={t2r} onChange={(e) => setT2r(cleanSignedNum(e.target.value))} />
+                <input type="text" inputMode="decimal" placeholder="-" value={t2r} onChange={(e) => setT2r(cleanUnsignedNum(e.target.value))} />
               </div>
             </div>
 
             {isDouble && (
               <div className="inline-row">
                 <span className="pt-label" style={{ color: '#c084fc' }}>T3</span>
-                <div className="ul-field"><span>X</span><input type="text" placeholder="끝 X" value={t3x} onChange={(e) => setT3x(cleanSignedNum(e.target.value))} /></div>
-                <div className="ul-field"><span>Z</span><input type="text" placeholder="-15" value={t3z} onChange={(e) => setT3z(cleanSignedNum(e.target.value))} /></div>
-                <div className="ul-field"><span>R</span><input type="text" placeholder="-" /></div>
+                <div className="ul-field"><span>X</span><input type="text" inputMode="decimal" placeholder="끝 X" value={t3x} onChange={(e) => setT3x(cleanUnsignedNum(e.target.value))} /></div>
+                <div className="ul-field"><span>Z</span><input type="text" inputMode="decimal" placeholder="-값 입력" value={t3z} onChange={(e) => setT3z(cleanSignedNum(e.target.value))} /></div>
+                <div className="ul-field"><span>R</span><input type="text" inputMode="decimal" placeholder="-" /></div>
               </div>
             )}
 
             {!isDouble && (
               <div className="inline-row-3">
-                <div className="ul-field" style={{ borderColor: driveMode === 'ANGLE' ? '#facc15' : undefined }}>
-                  <span style={{ color: driveMode === 'ANGLE' ? '#facc15' : undefined }}>각도</span>
-                  <input
-                    type="text"
-                    placeholder="45"
-                    value={angle}
-                    onChange={(e) => {
-                      setAngle(cleanSignedNum(e.target.value));
-                      setDriveMode('ANGLE');
-                    }}
-                  />
+                <div className="ul-field">
+                  <span style={{ color: '#facc15' }}>각도</span>
+                  <input type="text" inputMode="decimal" placeholder="45" value={angle} onChange={(e) => onAngleChange(e.target.value)} />
                 </div>
-                <div className="ul-field" style={{ borderColor: driveMode === 'LEN_Z' ? '#38bdf8' : undefined }}>
+                <div className="ul-field">
                   <span>길이</span>
-                  <input
-                    type="text"
-                    placeholder="Z ↔"
-                    value={lenZ}
-                    onChange={(e) => {
-                      setLenZ(cleanSignedNum(e.target.value));
-                      setDriveMode('LEN_Z');
-                    }}
-                  />
+                  <input type="text" inputMode="decimal" placeholder="Z ↔" value={lenZ} onChange={(e) => onLenZChange(e.target.value)} />
                 </div>
-                <div className="ul-field" style={{ borderColor: driveMode === 'LEN_X' ? '#38bdf8' : undefined }}>
+                <div className="ul-field">
                   <span>X(H)</span>
-                  <input
-                    type="text"
-                    placeholder="X ↕"
-                    value={lenX}
-                    onChange={(e) => {
-                      setLenX(cleanSignedNum(e.target.value));
-                      setDriveMode('LEN_X');
-                    }}
-                  />
+                  <input type="text" inputMode="decimal" placeholder="X ↕" value={lenX} onChange={(e) => onLenXChange(e.target.value)} />
                 </div>
               </div>
             )}
@@ -497,6 +603,7 @@ export const TaperView: React.FC<TaperViewProps> = ({ unit, onRegisterBack }) =>
                 Z 여유
                 <input
                   type="text"
+                  inputMode="decimal"
                   value={zMargin}
                   onChange={(e) => setZMargin(cleanSignedNum(e.target.value))}
                   style={{ width: 46, background: 'transparent', border: 'none', borderBottom: '1px solid #64748b', color: '#fff', textAlign: 'center', fontWeight: 700 }}
@@ -510,18 +617,14 @@ export const TaperView: React.FC<TaperViewProps> = ({ unit, onRegisterBack }) =>
 
               <div className="ul-field" style={{ width: 92 }}>
                 <span style={{ color: '#fff' }}>NOSE R</span>
-                <input type="text" value={noseR} onChange={(e) => setNoseR(cleanSignedNum(e.target.value))} />
+                <input type="text" inputMode="decimal" value={noseR} onChange={(e) => setNoseR(cleanUnsignedNum(e.target.value))} />
               </div>
             </div>
 
             <div className="opt-bar" style={{ marginTop: 12 }}>
-              <div className="rgh-fin-toggle" title="각도 입력 시 자동 산출할 대상">
-                <button className={solveTarget === 'T2Z' ? 'active' : ''} onClick={() => { setSolveTarget('T2Z'); setDriveMode('ANGLE'); }}>T2 Z 산출</button>
-                <button className={solveTarget === 'T2X' ? 'active' : ''} onClick={() => { setSolveTarget('T2X'); setDriveMode('ANGLE'); }}>T2 X 산출</button>
-              </div>
-              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, color: '#fda4af', fontWeight: 700 }}>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#fda4af', fontWeight: 700 }}>
                 <input type="checkbox" checked={reverseNose} onChange={(e) => setReverseNose(e.target.checked)} />
-                반대 노즈 R
+                반대방향 노즈 R로 가공
               </label>
               <button className="ex-btn" onClick={fillExample}>예제</button>
             </div>
@@ -543,11 +646,13 @@ export const TaperView: React.FC<TaperViewProps> = ({ unit, onRegisterBack }) =>
                 )}
               </div>
 
-              {singleRes && solvedInfo && (
+              {singleRes && (
                 <div className="result-grid" style={{ marginBottom: 10 }}>
                   <div className="stat-box">
-                    <div className="stat-label" style={{ color: '#94a3b8' }}>계산 기준 T2</div>
-                    <div className="stat-value" style={{ color: '#cbd5e1', fontSize: 14 }}>X{solvedInfo.x2} Z{solvedInfo.z2}</div>
+                    <div className="stat-label" style={{ color: '#94a3b8' }}>도면 T1 → T2</div>
+                    <div className="stat-value" style={{ color: '#cbd5e1', fontSize: 13 }}>
+                      X{singleRes.theoreticalStart.x} Z{singleRes.theoreticalStart.z}<br />→ X{singleRes.theoreticalEnd.x} Z{singleRes.theoreticalEnd.z}
+                    </div>
                   </div>
                   <div className="stat-box">
                     <div className="stat-label">적용 편각 / 빗변</div>

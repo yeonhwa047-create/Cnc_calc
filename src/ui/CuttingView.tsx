@@ -79,13 +79,13 @@ export const CuttingView: React.FC = () => {
               </select>
             </div>
             <div className="grid-2">
-              <div className="field"><label>직경 D (mm)</label><input type="number" value={dia} onChange={(e) => setDia(e.target.value)} /></div>
-              <div className="field"><label>절삭속도 Vc</label><input type="number" value={vc} onChange={(e) => setVc(e.target.value)} /></div>
-              <div className="field"><label>{mode === 'MILLING' ? '날당 이송 fz' : '회전당 이송 f'}</label><input type="number" step="0.01" value={feed} onChange={(e) => setFeed(e.target.value)} /></div>
+              <div className="field"><label>직경 D (mm)</label><input type="number" inputMode="decimal" value={dia} onChange={(e) => setDia(e.target.value)} /></div>
+              <div className="field"><label>절삭속도 Vc</label><input type="number" inputMode="decimal" value={vc} onChange={(e) => setVc(e.target.value)} /></div>
+              <div className="field"><label>{mode === 'MILLING' ? '날당 이송 fz' : '회전당 이송 f'}</label><input type="number" inputMode="decimal" step="0.01" value={feed} onChange={(e) => setFeed(e.target.value)} /></div>
               {mode === 'TURNING' ? (
-                <div className="field"><label>노즈 R</label><input type="number" step="0.2" value={noseR} onChange={(e) => setNoseR(e.target.value)} /></div>
+                <div className="field"><label>노즈 R</label><input type="number" inputMode="decimal" step="0.2" value={noseR} onChange={(e) => setNoseR(e.target.value)} /></div>
               ) : mode === 'MILLING' ? (
-                <div className="field"><label>날수 Z</label><input type="number" value={flutes} onChange={(e) => setFlutes(e.target.value)} /></div>
+                <div className="field"><label>날수 Z</label><input type="number" inputMode="decimal" value={flutes} onChange={(e) => setFlutes(e.target.value)} /></div>
               ) : null}
             </div>
           </div>
@@ -144,7 +144,7 @@ export const CuttingView: React.FC = () => {
                 {DRILL_MAKER_PRESETS.map((d) => <option key={d.id} value={d.id}>[{d.maker}] {d.series} ({d.coating})</option>)}
               </select>
             </div>
-            <div className="field"><label>드릴 Ø (mm)</label><input type="number" step="0.5" value={drillDia} onChange={(e) => setDrillDia(e.target.value)} /></div>
+            <div className="field"><label>드릴 Ø (mm)</label><input type="number" inputMode="decimal" step="0.5" value={drillDia} onChange={(e) => setDrillDia(e.target.value)} /></div>
             <div className="field">
               <label>ISO 피삭재</label>
               <select value={isoGrp} onChange={(e) => setIsoGrp(e.target.value as 'P' | 'M' | 'N')}>

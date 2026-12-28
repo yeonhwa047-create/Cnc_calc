@@ -319,8 +319,8 @@ export const CadCamWorkspace: React.FC<CadCamWorkspaceProps> = ({ project, onCha
           </div>
 
           <div className="grid-2">
-            <div className="field"><label>목표 X (직경)</label><input type="number" step="0.5" value={stepX} onChange={(e) => setStepX(e.target.value)} /></div>
-            <div className="field"><label>목표 Z</label><input type="number" step="0.5" value={stepZ} onChange={(e) => setStepZ(e.target.value)} /></div>
+            <div className="field"><label>목표 X (직경)</label><input type="number" inputMode="decimal" step="0.5" value={stepX} onChange={(e) => setStepX(e.target.value)} /></div>
+            <div className="field"><label>목표 Z</label><input type="number" inputMode="decimal" step="0.5" value={stepZ} onChange={(e) => setStepZ(e.target.value)} /></div>
             {padDir === 'ARC' ? (
               <>
                 <div className="field">
@@ -330,12 +330,12 @@ export const CadCamWorkspace: React.FC<CadCamWorkspaceProps> = ({ project, onCha
                     <option value="ARC_CW">G02 (시계)</option>
                   </select>
                 </div>
-                <div className="field"><label>원호 R</label><input type="number" step="0.5" value={arcR} onChange={(e) => setArcR(e.target.value)} /></div>
+                <div className="field"><label>원호 R</label><input type="number" inputMode="decimal" step="0.5" value={arcR} onChange={(e) => setArcR(e.target.value)} /></div>
               </>
             ) : (
               <>
-                <div className="field"><label>코너 C</label><input type="number" step="0.5" value={cornerC} onChange={(e) => setCornerC(e.target.value)} /></div>
-                <div className="field"><label>코너 R</label><input type="number" step="0.5" value={cornerR} onChange={(e) => setCornerR(e.target.value)} /></div>
+                <div className="field"><label>코너 C</label><input type="number" inputMode="decimal" step="0.5" value={cornerC} onChange={(e) => setCornerC(e.target.value)} /></div>
+                <div className="field"><label>코너 R</label><input type="number" inputMode="decimal" step="0.5" value={cornerR} onChange={(e) => setCornerR(e.target.value)} /></div>
               </>
             )}
           </div>
@@ -365,9 +365,9 @@ export const CadCamWorkspace: React.FC<CadCamWorkspaceProps> = ({ project, onCha
           <div className="card">
             <div className="card-title">소재 · 공정 배치</div>
             <div className="grid-3" style={{ marginBottom: 10 }}>
-              <div className="field"><label>소재 Ø</label><input type="number" value={project.stockDia} onChange={(e) => onChange({ ...project, stockDia: parseFloat(e.target.value) || 50 })} /></div>
-              <div className="field"><label>소재 L</label><input type="number" value={project.stockLen} onChange={(e) => onChange({ ...project, stockLen: parseFloat(e.target.value) || 60 })} /></div>
-              <div className="field"><label>노즈 R</label><input type="number" step="0.2" value={project.noseR} onChange={(e) => onChange({ ...project, noseR: parseFloat(e.target.value) || 0.4 })} /></div>
+              <div className="field"><label>소재 Ø</label><input type="number" inputMode="decimal" value={project.stockDia} onChange={(e) => onChange({ ...project, stockDia: parseFloat(e.target.value) || 50 })} /></div>
+              <div className="field"><label>소재 L</label><input type="number" inputMode="decimal" value={project.stockLen} onChange={(e) => onChange({ ...project, stockLen: parseFloat(e.target.value) || 60 })} /></div>
+              <div className="field"><label>노즈 R</label><input type="number" inputMode="decimal" step="0.2" value={project.noseR} onChange={(e) => onChange({ ...project, noseR: parseFloat(e.target.value) || 0.4 })} /></div>
             </div>
             <div className="field" style={{ marginBottom: 10 }}>
               <label>피삭재</label>

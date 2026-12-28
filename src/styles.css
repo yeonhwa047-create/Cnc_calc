@@ -1149,3 +1149,11 @@ body {
   height: auto;
   object-fit: contain;
 }
+
+.ul-field.auto-filled {
+  border-bottom-color: #34d399;
+}
+
+.ul-field.auto-filled input {
+  color: #34d399;
+}
