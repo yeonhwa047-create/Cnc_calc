@@ -62,10 +62,5 @@ export function calculatePolarPolygon(input: PolarPolygonInput): PolarPolygonRes
     `G00 Z10.000`,
   ];
 
-  return {
-    circumRadius,
-    effectiveRadius,
-    vertices,
-    gcode: lines.join('\n'),
-  };
+  return { circumRadius, effectiveRadius, vertices, gcode: lines.join('\n') };
 }

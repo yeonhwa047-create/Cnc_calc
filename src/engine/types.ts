@@ -1,12 +1,12 @@
 export type ToolTipNumber = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
 export interface LathePoint {
-  x: number; // 직경 (Diameter, mm)
-  z: number; // 길이 (mm)
+  x: number;
+  z: number;
 }
 
 export interface Vec2 {
-  r: number; // 반경 (X / 2)
+  r: number;
   z: number;
 }
 

@@ -6,11 +6,11 @@ export type SegmentType = 'LINE' | 'ARC_CW' | 'ARC_CCW';
 export interface CadSegment {
   id: string;
   type: SegmentType;
-  x: number;         // 목표 직경 X (mm)
-  z: number;         // 목표 위치 Z (mm)
-  radius?: number;   // 원호 R (ARC일 때)
-  cornerC?: number;  // 끝점 코너 모따기 C
-  cornerR?: number;  // 끝점 코너 라운드 R
+  x: number;
+  z: number;
+  radius?: number;
+  cornerC?: number;
+  cornerR?: number;
 }
 
 export interface CadProject {
@@ -21,7 +21,6 @@ export interface CadProject {
   stockDia: number;
   stockLen: number;
   materialId: string;
-  // 공정 설정
   useFacing: boolean;
   useDrill: boolean;
   drillDia: number;
@@ -57,7 +56,7 @@ export interface BatchNcResult {
 
 export const SAMPLE_PROJECTS: { name: string; project: Partial<CadProject> }[] = [
   {
-    name: '단차 샤프트 (기본)',
+    name: '단차 샤프트',
     project: {
       startX: 0,
       startZ: 0,
@@ -83,7 +82,7 @@ export const SAMPLE_PROJECTS: { name: string; project: Partial<CadProject> }[] =
     },
   },
   {
-    name: '테이퍼 + R 노즐',
+    name: '테이퍼 노즐',
     project: {
       startX: 0,
       startZ: 0,
@@ -150,19 +149,12 @@ export function generateBatchNc(proj: CadProject): BatchNcResult {
   let curX = proj.stockDia + 4;
   let curZ = 5;
 
-  const pushStep = (
-    mode: ToolpathStep['mode'],
-    toX: number,
-    toZ: number,
-    process: string,
-    r?: number
-  ) => {
+  const pushStep = (mode: ToolpathStep['mode'], toX: number, toZ: number, process: string, r?: number) => {
     steps.push({ mode, fromX: curX, fromZ: curZ, toX, toZ, r, process });
     curX = toX;
     curZ = toZ;
   };
 
-  // 1. 단면 가공
   if (proj.useFacing) {
     lines.push(`(=== 1. FACING ===)`);
     lines.push(`T0101 (OD ROUGH/FACE)`);
@@ -174,13 +166,11 @@ export function generateBatchNc(proj: CadProject): BatchNcResult {
     lines.push(`G00 Z2.000`);
     lines.push(`G00 X${(proj.stockDia + 4).toFixed(3)}`);
     lines.push(``);
-
     pushStep('G00', proj.stockDia + 2, 0, 'FACING');
     pushStep('G01', 0, 0, 'FACING');
     pushStep('G00', proj.stockDia + 4, 2, 'FACING');
   }
 
-  // 2. 드릴링 (G83)
   if (proj.useDrill && proj.drillDia > 0) {
     const drillRpm = Math.min(2500, Math.round((1000 * mat.vcDrill) / (Math.PI * proj.drillDia)));
     lines.push(`(=== 2. DRILLING D${proj.drillDia} ===)`);
@@ -191,29 +181,23 @@ export function generateBatchNc(proj: CadProject): BatchNcResult {
     lines.push(`G80`);
     lines.push(`G00 Z20.000`);
     lines.push(``);
-
     pushStep('G00', 0, 5, 'DRILL');
     pushStep('G01', 0, proj.drillDepth, 'DRILL');
     pushStep('G00', 0, 5, 'DRILL');
   }
 
-  // 3. 외경 황삭(G71) & 정삭(G70)
   if (proj.useRoughFinish && proj.segments.length > 0) {
-    lines.push(`(=== 3. OD ROUGHING G71 & FINISHING G70 ===)`);
+    lines.push(`(=== 3. OD ROUGH G71 & FINISH G70 ===)`);
     lines.push(`T0101 (OD ROUGH)`);
     lines.push(`G50 S2200`);
     lines.push(`G96 S${vc} M03`);
     lines.push(`G00 X${(proj.stockDia + 2).toFixed(3)} Z2.000`);
     lines.push(`G71 U${proj.roughDepthU.toFixed(2)} R0.5`);
-    lines.push(
-      `G71 P100 Q200 U${proj.finishAllowanceX.toFixed(2)} W${proj.finishAllowanceZ.toFixed(2)} F${feedRough}`
-    );
+    lines.push(`G71 P100 Q200 U${proj.finishAllowanceX.toFixed(2)} W${proj.finishAllowanceZ.toFixed(2)} F${feedRough}`);
 
-    // 시뮬레이션용 간략 황삭 패스 생성
     const minSegX = Math.min(...proj.segments.map((s) => s.x));
     const maxNegZ = Math.min(...proj.segments.map((s) => s.z));
     for (let passX = proj.stockDia - proj.roughDepthU * 2; passX > Math.max(minSegX, 10); passX -= proj.roughDepthU * 2) {
-      // 해당 X에 걸리는 최대 Z 찾기
       let stopZ = maxNegZ;
       for (const seg of proj.segments) {
         if (seg.x > passX) {
@@ -226,7 +210,6 @@ export function generateBatchNc(proj: CadProject): BatchNcResult {
       pushStep('G00', passX + 1.5, 2, 'ROUGH');
     }
 
-    // 형상 블록 N100 ~ N200
     lines.push(`N100 G00 X${proj.startX.toFixed(3)}`);
     lines.push(`G01 Z${proj.startZ.toFixed(3)} F${feedFinish}`);
     pushStep('G00', proj.startX, 2, 'FINISH');
@@ -262,23 +245,18 @@ export function generateBatchNc(proj: CadProject): BatchNcResult {
     lines.push(`G70 P100 Q200`);
     lines.push(`G00 X100.000 Z50.000`);
     lines.push(``);
-
     pushStep('G00', proj.stockDia + 5, 5, 'FINISH');
   }
 
-  // 4. 외경 홈가공 (G75)
   if (proj.useGroove) {
     lines.push(`(=== 4. OD GROOVING G75 ===)`);
     lines.push(`T0404 (GROOVE W${proj.grooveWidth})`);
     lines.push(`G97 S900 M03`);
     lines.push(`G00 X${(proj.stockDia + 2).toFixed(3)} Z${proj.grooveZ.toFixed(3)}`);
     lines.push(`G75 R0.5`);
-    lines.push(
-      `G75 X${proj.grooveBottomX.toFixed(3)} Z${(proj.grooveZ - Math.max(0, proj.grooveWidth - 3)).toFixed(3)} P1500 Q2000 F0.06`
-    );
+    lines.push(`G75 X${proj.grooveBottomX.toFixed(3)} Z${(proj.grooveZ - Math.max(0, proj.grooveWidth - 3)).toFixed(3)} P1500 Q2000 F0.06`);
     lines.push(`G00 X${(proj.stockDia + 5).toFixed(3)}`);
     lines.push(``);
-
     pushStep('G00', proj.stockDia + 2, proj.grooveZ, 'GROOVE');
     pushStep('G01', proj.grooveBottomX, proj.grooveZ, 'GROOVE');
     pushStep('G00', proj.stockDia + 5, proj.grooveZ, 'GROOVE');
@@ -290,11 +268,5 @@ export function generateBatchNc(proj: CadProject): BatchNcResult {
   lines.push(`M30`);
   lines.push(`%`);
 
-  return {
-    gcode: lines.join('\n'),
-    steps,
-    raEstimate,
-    vc,
-    feedFinish,
-  };
+  return { gcode: lines.join('\n'), steps, raEstimate, vc, feedFinish };
 }

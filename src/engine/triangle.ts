@@ -47,7 +47,7 @@ export function solveRightTriangle(input: TriangleInput): TriangleResult {
     a = Math.sqrt(c * c - b * b);
     deg = (Math.atan2(b, a) * 180) / Math.PI;
   } else {
-    throw new Error('최소 2개 이상의 값을 입력해 주세요.');
+    throw new Error('알고 있는 값 2개를 입력해 주세요.');
   }
 
   return {
