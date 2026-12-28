@@ -202,15 +202,15 @@ export const RoundView: React.FC<{ onRegisterBack?: (handler: (() => boolean) | 
             <div className="tile-grid-3">
               <div className="dark-tile">
                 <label style={{ color: '#34d399' }}>{selected.id <= 4 ? 'D (외경)' : 'D2 (대경)'}</label>
-                <input type="number" inputMode="decimal" value={d2} onChange={(e) => setD2(e.target.value)} />
+                <input type="number" value={d2} onChange={(e) => setD2(e.target.value)} />
               </div>
               <div className="dark-tile">
                 <label style={{ color: '#34d399' }}>L (길이)</label>
-                <input type="number" inputMode="decimal" value={lenL} onChange={(e) => setLenL(e.target.value)} />
+                <input type="number" value={lenL} onChange={(e) => setLenL(e.target.value)} />
               </div>
               <div className="dark-tile">
                 <label style={{ color: '#38bdf8' }}>Main R</label>
-                <input type="number" inputMode="decimal" value={mainR} onChange={(e) => setMainR(e.target.value)} />
+                <input type="number" value={mainR} onChange={(e) => setMainR(e.target.value)} />
               </div>
             </div>
 
@@ -218,22 +218,22 @@ export const RoundView: React.FC<{ onRegisterBack?: (handler: (() => boolean) | 
               {selected.id >= 5 && (
                 <div className="dark-tile">
                   <label style={{ color: '#38bdf8' }}>D1 (소경)</label>
-                  <input type="number" inputMode="decimal" value={d1} onChange={(e) => setD1(e.target.value)} />
+                  <input type="number" value={d1} onChange={(e) => setD1(e.target.value)} />
                 </div>
               )}
               <div className="dark-tile">
                 <label style={{ color: '#facc15' }}>{selected.id >= 5 ? 'Corner R(1)' : 'Corner R'}</label>
-                <input type="number" inputMode="decimal" value={cornerR1} onChange={(e) => setCornerR1(e.target.value)} />
+                <input type="number" value={cornerR1} onChange={(e) => setCornerR1(e.target.value)} />
               </div>
               {selected.id >= 5 && (
                 <div className="dark-tile">
                   <label style={{ color: '#facc15' }}>Corner R(2)</label>
-                  <input type="number" inputMode="decimal" value={cornerR2} onChange={(e) => setCornerR2(e.target.value)} />
+                  <input type="number" value={cornerR2} onChange={(e) => setCornerR2(e.target.value)} />
                 </div>
               )}
               <div className="dark-tile">
                 <label style={{ color: '#facc15' }}>노즈 R</label>
-                <input type="number" inputMode="decimal" step="0.2" value={noseR} onChange={(e) => setNoseR(e.target.value)} />
+                <input type="number" step="0.2" value={noseR} onChange={(e) => setNoseR(e.target.value)} />
               </div>
             </div>
 
@@ -241,7 +241,7 @@ export const RoundView: React.FC<{ onRegisterBack?: (handler: (() => boolean) | 
               <div className="tile-grid-2">
                 <div className="dark-tile">
                   <label style={{ color: '#facc15' }}>Z 시작점</label>
-                  <input type="number" inputMode="decimal" value={zStart} onChange={(e) => setZStart(e.target.value)} />
+                  <input type="number" value={zStart} onChange={(e) => setZStart(e.target.value)} />
                 </div>
                 <div className="dark-tile">
                   <label style={{ color: '#facc15' }}>황삭 여유</label>
@@ -271,13 +271,13 @@ export const RoundView: React.FC<{ onRegisterBack?: (handler: (() => boolean) | 
                     <div className="tile-grid-2">
                       <div className="dark-tile">
                         <label>노즈 R</label>
-                        <input type="number" inputMode="decimal" step="0.2" value={frontNose} onChange={(e) => setFrontNose(e.target.value)} />
+                        <input type="number" step="0.2" value={frontNose} onChange={(e) => setFrontNose(e.target.value)} />
                       </div>
                       <div className="dark-tile">
                         <label style={{ color: '#fda4af' }}>Z가공거리 (Z-Abs)</label>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
                           <span style={{ color: '#fda4af', fontWeight: 900 }}>-</span>
-                          <input type="number" inputMode="decimal" value={frontZAbs} onChange={(e) => setFrontZAbs(e.target.value)} style={{ width: 70 }} />
+                          <input type="number" value={frontZAbs} onChange={(e) => setFrontZAbs(e.target.value)} style={{ width: 70 }} />
                         </div>
                       </div>
                     </div>
@@ -307,11 +307,11 @@ export const RoundView: React.FC<{ onRegisterBack?: (handler: (() => boolean) | 
                 {backOpen && (
                   <>
                     <div className="tile-grid-2">
-                      <div className="dark-tile"><label>INSERT T (두께)</label><input type="number" inputMode="decimal" value={insertT} onChange={(e) => setInsertT(e.target.value)} /></div>
-                      <div className="dark-tile"><label>노즈 R</label><input type="number" inputMode="decimal" step="0.2" value={backNose} onChange={(e) => setBackNose(e.target.value)} /></div>
+                      <div className="dark-tile"><label>INSERT T (두께)</label><input type="number" value={insertT} onChange={(e) => setInsertT(e.target.value)} /></div>
+                      <div className="dark-tile"><label>노즈 R</label><input type="number" step="0.2" value={backNose} onChange={(e) => setBackNose(e.target.value)} /></div>
                     </div>
                     <div className="tile-grid-3">
-                      <div className="dark-tile"><label style={{ color: '#38bdf8' }}>STEP-Z (증분)</label><input type="number" inputMode="decimal" value={stepZ} onChange={(e) => setStepZ(e.target.value)} /></div>
+                      <div className="dark-tile"><label style={{ color: '#38bdf8' }}>STEP-Z (증분)</label><input type="number" value={stepZ} onChange={(e) => setStepZ(e.target.value)} /></div>
                       <div className="dark-tile"><label>X 결과 (X-Val)</label><div className="tile-val">{curBackX}</div></div>
                       <div className="dark-tile"><label style={{ color: '#fda4af' }}>Z-ABS (절대)</label><div className="tile-val" style={{ color: '#fda4af' }}>-{curBackZ}</div></div>
                     </div>
@@ -328,7 +328,7 @@ export const RoundView: React.FC<{ onRegisterBack?: (handler: (() => boolean) | 
                       {allCoordOpen && (
                         <div style={{ marginTop: 10 }}>
                           <div className="tile-grid-2">
-                            <div className="dark-tile"><label>Z 절입량</label><input type="number" inputMode="decimal" step="0.5" value={zCutStep} onChange={(e) => setZCutStep(e.target.value)} /></div>
+                            <div className="dark-tile"><label>Z 절입량</label><input type="number" step="0.5" value={zCutStep} onChange={(e) => setZCutStep(e.target.value)} /></div>
                             <div className="dark-tile"><label>추천 절입량</label><div className="tile-val" style={{ color: '#34d399' }}>1.5</div></div>
                           </div>
                           <button className="green-full-btn" style={{ marginTop: 6 }} onClick={genBackStepCoords}>좌표 생성</button>
