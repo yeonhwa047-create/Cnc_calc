@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { RotateCcw, Calculator, Copy, Search, ChevronDown, ChevronUp, ArrowLeft, ArrowRight } from 'lucide-react';
 import { calculateMultiRoundType } from '../engine/multiRound';
 import { round } from '../engine/noseR';
@@ -29,7 +29,7 @@ const ROUND_TYPES: RoundTypeMeta[] = [
   { id: 15, name: '내경 구형 홈', internal: true, hasRoughPanels: true, img: './assets/round/type_15.png' },
 ];
 
-export const RoundView: React.FC = () => {
+export const RoundView: React.FC<{ onRegisterBack?: (handler: (() => boolean) | null) => void }> = ({ onRegisterBack }) => {
   const [page, setPage] = useState<1 | 2>(1);
   const [selected, setSelected] = useState<RoundTypeMeta | null>(null);
   const [zoomImg, setZoomImg] = useState(false);
@@ -64,6 +64,22 @@ export const RoundView: React.FC = () => {
 
   const [calculated, setCalculated] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!onRegisterBack) return;
+    onRegisterBack(() => {
+      if (zoomImg) {
+        setZoomImg(false);
+        return true;
+      }
+      if (selected) {
+        setSelected(null);
+        return true;
+      }
+      return false;
+    });
+    return () => onRegisterBack(null);
+  }, [zoomImg, selected, onRegisterBack]);
 
   const visibleTypes = page === 1 ? ROUND_TYPES.slice(0, 10) : ROUND_TYPES.slice(10, 15);
 

@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { App as CapApp } from '@capacitor/app';
 import { Home, HelpCircle, Sun, Moon } from 'lucide-react';
 import { DEFAULT_CAD_PROJECT, CadProject } from './cad/cadEngine';
 import { UnitMode } from './engine/types';
@@ -27,11 +28,55 @@ export const App: React.FC = () => {
   const [unit, setUnit] = useState<UnitMode>('mm');
   const [lightTheme, setLightTheme] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
+  const [exitToast, setExitToast] = useState(false);
   const [project, setProject] = useState<CadProject>(DEFAULT_CAD_PROJECT);
+
+  const subBackRef = useRef<(() => boolean) | null>(null);
+  const lastBackPressRef = useRef<number>(0);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', lightTheme ? 'light' : 'dark');
   }, [lightTheme]);
+
+  // 안드로이드 하드웨어/제스처 뒤로가기 버튼 처리
+  useEffect(() => {
+    let listenerHandle: { remove: () => Promise<void> } | null = null;
+    CapApp.addListener('backButton', () => {
+      // 1. 도움말 모달 열려있으면 닫기
+      if (showHelp) {
+        setShowHelp(false);
+        return;
+      }
+      // 2. 하위 화면(테이퍼/라운드 계산창 -> 형상 선택창) 처리
+      if (subBackRef.current && subBackRef.current()) {
+        return;
+      }
+      // 3. 모듈 화면 -> 홈 화면으로 이동
+      if (screen !== 'home') {
+        setScreen('home');
+        return;
+      }
+      // 4. 홈 화면에서 2초 이내 두 번 누르면 종료
+      const now = Date.now();
+      if (now - lastBackPressRef.current < 2000) {
+        CapApp.exitApp();
+      } else {
+        lastBackPressRef.current = now;
+        setExitToast(true);
+        setTimeout(() => setExitToast(false), 2000);
+      }
+    }).then((h) => {
+      listenerHandle = h;
+    });
+
+    return () => {
+      listenerHandle?.remove();
+    };
+  }, [screen, showHelp]);
+
+  const registerSubBack = (handler: (() => boolean) | null) => {
+    subBackRef.current = handler;
+  };
 
   const meta = HEADER_META[screen];
 
@@ -71,19 +116,23 @@ export const App: React.FC = () => {
 
       {screen === 'home' && <HomeView onNavigate={setScreen} />}
       {screen === 'cadcam' && <CadCamWorkspace project={project} onChange={setProject} />}
-      {screen === 'taper' && <TaperView unit={unit} />}
-      {screen === 'round' && <RoundView />}
+      {screen === 'taper' && <TaperView unit={unit} onRegisterBack={registerSubBack} />}
+      {screen === 'round' && <RoundView onRegisterBack={registerSubBack} />}
       {screen === 'cutting' && <CuttingView />}
       {screen === 'triangle' && <TriangleView />}
       {screen === 'thread' && <ThreadView />}
       {screen === 'polar' && <PolarView />}
 
+      {exitToast && (
+        <div className="exit-toast">뒤로가기 버튼을 한 번 더 누르면 종료됩니다.</div>
+      )}
+
       {showHelp && (
         <div className="modal-backdrop" onClick={() => setShowHelp(false)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <h3 style={{ marginTop: 0, color: '#38bdf8' }}>Open CNC Calc v4.0 (MIT)</h3>
+            <h3 style={{ marginTop: 0, color: '#38bdf8' }}>Open CNC Calc v7.0 (MIT)</h3>
             <p style={{ fontSize: 13, color: 'var(--muted)', lineHeight: 1.6 }}>
-              • 광고 및 유료 잠금 없이 모든 기능(테이퍼 5종, 다중 라운드 10종, Smart CAD/CAM 2D/3D)을 무료로 사용할 수 있습니다.<br />
+              • 광고 및 유료 잠금 없이 모든 기능을 무료로 사용할 수 있습니다.<br />
               • <b>안전 주의:</b> 생성된 보정 좌표와 FANUC G코드는 실제 가공 전 반드시 시뮬레이션 및 드라이런(Dry Run)으로 확인하세요.
             </p>
             <button className="btn btn-primary" style={{ width: '100%' }} onClick={() => setShowHelp(false)}>
