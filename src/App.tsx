@@ -35,6 +35,19 @@ export const App: React.FC = () => {
   const lastBackPressRef = useRef<number>(0);
 
   useEffect(() => {
+    const onFocusIn = (e: FocusEvent) => {
+      const el = e.target;
+      if (!(el instanceof HTMLInputElement)) return;
+      if (el.type !== "number" && el.type !== "text") return;
+      if (el.value === "") return;
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+      if (setter) { setter.call(el, ""); el.dispatchEvent(new Event("input", { bubbles: true })); }
+    };
+    document.addEventListener("focusin", onFocusIn);
+    return () => document.removeEventListener("focusin", onFocusIn);
+  }, []);
+
+  useEffect(() => {
     document.documentElement.setAttribute('data-theme', lightTheme ? 'light' : 'dark');
   }, [lightTheme]);
 
