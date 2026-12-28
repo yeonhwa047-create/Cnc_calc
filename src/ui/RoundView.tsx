@@ -233,7 +233,7 @@ export const RoundView: React.FC<{ onRegisterBack?: (handler: (() => boolean) | 
               )}
               <div className="dark-tile">
                 <label style={{ color: '#facc15' }}>노즈 R</label>
-                <input type="number" inputMode="decimal" step="0.2" inputMode="decimal" value={noseR} onChange={(e) => setNoseR(e.target.value)} />
+                <input type="number" inputMode="decimal" step="0.2" value={noseR} onChange={(e) => setNoseR(e.target.value)} />
               </div>
             </div>
 
