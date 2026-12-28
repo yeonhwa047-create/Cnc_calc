@@ -35,8 +35,7 @@ const MODULES: {
   {
     id: 'taper',
     title: '테이퍼 계산',
-    sub: '외경·내경·2중 테이퍼
-노즈 R 보정 & G코드',
+    sub: '외경·내경·2중 테이퍼\n노즈 R 보정 & G코드',
     bg: 'rgba(56, 189, 248, 0.15)',
     color: '#38bdf8',
     icon: <Compass size={22} />,
@@ -44,8 +43,7 @@ const MODULES: {
   {
     id: 'round',
     title: '다중 라운드',
-    sub: '코너 R·연속 S라운드
-접점 및 유효 R 보정',
+    sub: '코너 R·연속 S라운드\n접점 및 유효 R 보정',
     bg: 'rgba(129, 140, 248, 0.16)',
     color: '#818cf8',
     icon: <CircleDot size={22} />,
@@ -53,8 +51,7 @@ const MODULES: {
   {
     id: 'cutting',
     title: '재료·절삭조건',
-    sub: '선삭·드릴·재료비교
-메이커별 드릴 조건',
+    sub: '선삭·드릴·재료비교\n메이커별 드릴 조건',
     bg: 'rgba(34, 197, 94, 0.15)',
     color: '#22c55e',
     icon: <Gauge size={22} />,
@@ -62,8 +59,7 @@ const MODULES: {
   {
     id: 'triangle',
     title: '직각 삼각형',
-    sub: '삼각함수 기본 계산
-선반 테이퍼 치수 역산',
+    sub: '삼각함수 기본 계산\n선반 테이퍼 치수 역산',
     bg: 'rgba(245, 158, 11, 0.15)',
     color: '#f59e0b',
     icon: <Triangle size={22} />,
@@ -71,8 +67,7 @@ const MODULES: {
   {
     id: 'thread',
     title: '나사 가공',
-    sub: 'M·PT·PF·NPT·UNC
-G76 / G92 사이클 생성',
+    sub: 'M·PT·PF·NPT·UNC\nG76 / G92 사이클 생성',
     bg: 'rgba(244, 63, 94, 0.15)',
     color: '#fb7185',
     icon: <Wrench size={22} />,
@@ -80,8 +75,7 @@ G76 / G92 사이클 생성',
   {
     id: 'polar',
     title: '극좌표 다각가공',
-    sub: '턴밀 G12.1 보간
-사각·육각·팔각 NC',
+    sub: '턴밀 G12.1 보간\n사각·육각·팔각 NC',
     bg: 'rgba(168, 85, 247, 0.15)',
     color: '#c084fc',
     icon: <Hexagon size={22} />,
