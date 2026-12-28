@@ -8,6 +8,8 @@ import {
   toVec2,
 } from './noseR';
 
+export type BoundaryType = 'FACE' | 'CYL';
+
 export interface TaperInput {
   side: MachiningSide;
   startX: number;
@@ -15,7 +17,10 @@ export interface TaperInput {
   startZ: number;
   endZ: number;
   tool: ToolSpec;
+  startBoundary?: BoundaryType;
+  endBoundary?: BoundaryType;
   zMargin?: number;
+  stockAllowance?: number; // Rgh 여유 (편측 반경 mm)
   reverseNose?: boolean;
   feedRate?: number;
 }
@@ -40,42 +45,65 @@ export function calculateTaper(input: TaperInput): TaperResult {
     startZ,
     endZ,
     tool,
+    startBoundary = 'FACE',
+    endBoundary = 'CYL',
     zMargin = 0,
+    stockAllowance = 0,
     reverseNose = false,
     feedRate = 0.15,
   } = input;
 
   const effSide: MachiningSide = reverseNose ? (side === 'OD' ? 'ID' : 'OD') : side;
-  const pStart = toVec2({ x: startX, z: startZ + zMargin });
-  const pEnd = toVec2({ x: endX, z: endZ + zMargin });
+  const xOffset = effSide === 'OD' ? stockAllowance * 2 : -stockAllowance * 2;
+  const pStart = toVec2({ x: startX + xOffset, z: startZ + zMargin });
+  const pEnd = toVec2({ x: endX + xOffset, z: endZ + zMargin });
 
   const dr = Math.abs(pEnd.r - pStart.r);
   const dz = Math.abs(pEnd.z - pStart.z);
   if (dr < 1e-6 || dz < 1e-6) {
-    throw new Error('시작점(T1)과 끝점(T2)의 X, Z 값이 서로 달라야 합니다.');
+    throw new Error('시작점(T1)과 끝점(T2)의 X, Z 값이 서로 달라야 테이퍼를 계산할 수 있습니다.');
   }
 
   const angleDeg = round((Math.atan2(dr, dz) * 180) / Math.PI, 4);
   const taperLength = round(Math.hypot(dr, dz), 3);
 
-  const faceP1: Vec2 = { r: pStart.r - 10, z: pStart.z };
-  const faceP2: Vec2 = { r: pStart.r + 10, z: pStart.z };
-  const faceNormal: Vec2 = { r: 0, z: startZ >= endZ ? 1 : -1 };
+  const zDir = startZ >= endZ ? 1 : -1;
+  const rSign = effSide === 'OD' ? 1 : -1;
 
-  const cylP1: Vec2 = { r: pEnd.r, z: pEnd.z };
-  const cylP2: Vec2 = { r: pEnd.r, z: pEnd.z - 10 };
-  const cylNormal: Vec2 = { r: effSide === 'OD' ? 1 : -1, z: 0 };
+  // 시작 경계선 (FACE: 수직 단면, CYL: 수평 원통)
+  const startP1: Vec2 =
+    startBoundary === 'FACE'
+      ? { r: pStart.r - 10, z: pStart.z }
+      : { r: pStart.r, z: pStart.z + 10 * zDir };
+  const startP2: Vec2 =
+    startBoundary === 'FACE'
+      ? { r: pStart.r + 10, z: pStart.z }
+      : { r: pStart.r, z: pStart.z };
+  const startNormal: Vec2 =
+    startBoundary === 'FACE' ? { r: 0, z: zDir } : { r: rSign, z: 0 };
+
+  // 끝 경계선 (CYL: 수평 원통, FACE: 수직 단면)
+  const endP1: Vec2 =
+    endBoundary === 'CYL'
+      ? { r: pEnd.r, z: pEnd.z }
+      : { r: pEnd.r - 10, z: pEnd.z };
+  const endP2: Vec2 =
+    endBoundary === 'CYL'
+      ? { r: pEnd.r, z: pEnd.z - 10 * zDir }
+      : { r: pEnd.r + 10, z: pEnd.z };
+  const endNormal: Vec2 =
+    endBoundary === 'CYL' ? { r: rSign, z: 0 } : { r: 0, z: zDir };
 
   const taperNormal = getOutwardNormal(pStart, pEnd, effSide);
 
   const centerStart = intersectOffsetLines(
-    faceP1, faceP2, faceNormal,
+    startP1, startP2, startNormal,
     pStart, pEnd, taperNormal,
     tool.noseRadius
   );
   const centerEnd = intersectOffsetLines(
     pStart, pEnd, taperNormal,
-    cylP1, cylP2, cylNormal,
+    endP1, endP2, endNormal,
     tool.noseRadius
   );
 
@@ -89,7 +117,7 @@ export function calculateTaper(input: TaperInput): TaperResult {
   const approachX = round(side === 'OD' ? compStart.x - 2 : compStart.x + 2, 3);
   const gcode = [
     `(TAPER ${side} / R${tool.noseRadius} / TIP ${tool.tipNumber} / ${angleDeg} DEG)`,
-    `G00 X${approachX.toFixed(3)} Z${(compStart.z + 2).toFixed(3)}`,
+    `G00 X${approachX.toFixed(3)} Z${(compStart.z + 2 * zDir).toFixed(3)}`,
     `G01 Z${compStart.z.toFixed(3)} F${feedRate}`,
     `G01 X${compStart.x.toFixed(3)}`,
     `G01 X${compEnd.x.toFixed(3)} Z${compEnd.z.toFixed(3)}`,

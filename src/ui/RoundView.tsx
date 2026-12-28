@@ -1,42 +1,93 @@
 import React, { useState } from 'react';
-import { ChevronUp, RotateCcw, Calculator, Copy } from 'lucide-react';
+import { RotateCcw, Calculator, Copy, Search, ChevronDown, ChevronUp, ArrowLeft, ArrowRight } from 'lucide-react';
 import { calculateMultiRoundType } from '../engine/multiRound';
+import { round } from '../engine/noseR';
 
 interface RoundTypeMeta {
   id: number;
   name: string;
-  desc: string;
-  svgPath: string;
+  internal: boolean;
+  hasRoughPanels: boolean;
+  img: string;
 }
 
 const ROUND_TYPES: RoundTypeMeta[] = [
-  { id: 1, name: '구형 볼 (양코너 R)', desc: 'Main R + 좌/우 Corner R', svgPath: 'M55,28 Q90,10 125,28 L125,82 Q90,100 55,82 Z' },
-  { id: 2, name: '축 일체형 볼', desc: 'D1 축 + Main R 볼 + Corner R1', svgPath: 'M25,44 L52,44 Q62,44 66,30 Q90,12 114,30 Q118,44 128,44 L152,44 L152,66 L128,66 Q118,66 114,80 Q90,98 66,80 Q62,66 52,66 L25,66 Z' },
-  { id: 3, name: '단부 돔 라운드', desc: '외경 D + Corner R + Main R', svgPath: 'M36,24 L105,24 Q138,32 142,55 Q138,78 105,86 L36,86 Z' },
-  { id: 4, name: '볼 엔드 샤프트', desc: '축 D + Corner R + 구형 Main R', svgPath: 'M22,40 L84,40 Q94,40 98,28 Q126,14 146,36 Q154,55 146,74 Q126,96 98,82 Q94,70 84,70 L22,70 Z' },
-  { id: 5, name: '볼록 단차 라운드', desc: 'D1→D2 + R1 + Main R + R2', svgPath: 'M32,20 L74,20 Q108,24 122,46 L148,46 L148,64 L122,64 Q108,86 74,90 L32,90 Z' },
-  { id: 6, name: '플랜지 단차 라운드', desc: '플랜지 D2 + 오목/볼록 연속 R', svgPath: 'M42,14 L64,14 L64,28 Q100,30 116,46 L146,46 L146,64 L116,64 Q100,80 64,82 L64,96 L42,96 Z' },
-  { id: 7, name: '경사 돔 라운드', desc: 'D1→D2 경사 + Main R + R1/R2', svgPath: 'M36,22 L84,22 Q116,28 134,42 L134,68 Q116,82 84,88 L36,88 Z' },
-  { id: 8, name: '플랜지 돔 라운드', desc: '플랜지 + D1→D2 돔 R', svgPath: 'M38,14 L64,14 L64,28 Q106,32 132,46 L132,64 Q106,78 64,82 L64,96 L38,96 Z' },
-  { id: 9, name: '오목 단차 라운드', desc: 'D1→D2 오목 Main R + R1/R2', svgPath: 'M32,22 L84,22 Q98,42 134,44 L134,66 Q98,68 84,88 L32,88 Z' },
-  { id: 10, name: '오목 R 홈 (풀리형)', desc: 'D1/D2 + 중앙 오목 Main R', svgPath: 'M32,24 L60,24 Q90,46 120,24 L148,24 L148,86 L120,86 Q90,64 60,86 L32,86 Z' },
+  { id: 1, name: '외경 구형 볼', internal: false, hasRoughPanels: true, img: './assets/round/type_1.png' },
+  { id: 2, name: '축 일체형 볼', internal: false, hasRoughPanels: true, img: './assets/round/type_2.png' },
+  { id: 3, name: '단부 돔 라운드', internal: false, hasRoughPanels: false, img: './assets/round/type_3.png' },
+  { id: 4, name: '볼 엔드 샤프트', internal: false, hasRoughPanels: false, img: './assets/round/type_4.png' },
+  { id: 5, name: '볼록 단차 라운드', internal: false, hasRoughPanels: false, img: './assets/round/type_5.png' },
+  { id: 6, name: '플랜지 단차 라운드', internal: false, hasRoughPanels: false, img: './assets/round/type_6.png' },
+  { id: 7, name: '경사 돔 라운드', internal: false, hasRoughPanels: false, img: './assets/round/type_7.png' },
+  { id: 8, name: '플랜지 돔 라운드', internal: false, hasRoughPanels: false, img: './assets/round/type_8.png' },
+  { id: 9, name: '오목 단차 라운드', internal: false, hasRoughPanels: false, img: './assets/round/type_9.png' },
+  { id: 10, name: '오목 R 홈 (풀리)', internal: false, hasRoughPanels: true, img: './assets/round/type_10.png' },
+  { id: 11, name: '내경 구형 포켓', internal: true, hasRoughPanels: false, img: './assets/round/type_11.png' },
+  { id: 12, name: '내경 벨마우스 (오목)', internal: true, hasRoughPanels: false, img: './assets/round/type_12.png' },
+  { id: 13, name: '내경 플레어 (볼록)', internal: true, hasRoughPanels: false, img: './assets/round/type_13.png' },
+  { id: 14, name: '내경 폐쇄 플레어', internal: true, hasRoughPanels: false, img: './assets/round/type_14.png' },
+  { id: 15, name: '내경 구형 홈', internal: true, hasRoughPanels: true, img: './assets/round/type_15.png' },
 ];
 
 export const RoundView: React.FC = () => {
   const [page, setPage] = useState<1 | 2>(1);
   const [selected, setSelected] = useState<RoundTypeMeta | null>(null);
+  const [zoomImg, setZoomImg] = useState(false);
+  const [showShapeNote, setShowShapeNote] = useState(false);
 
+  // 메인 입력
   const [d1, setD1] = useState('20');
   const [d2, setD2] = useState('50');
-  const [mainR, setMainR] = useState('15');
-  const [r1, setR1] = useState('3');
-  const [r2, setR2] = useState('3');
-  const [lenL, setLenL] = useState('25');
+  const [lenL, setLenL] = useState('30');
+  const [mainR, setMainR] = useState('25');
+  const [cornerR1, setCornerR1] = useState('2');
+  const [cornerR2, setCornerR2] = useState('2');
   const [noseR, setNoseR] = useState('0.4');
+  const [zStart, setZStart] = useState('0');
+  const [roughMode, setRoughMode] = useState<'Fin' | 'Rgh'>('Fin');
+
+  // 전면부 황삭 (TYPE 1/2/10/15)
+  const [frontOpen, setFrontOpen] = useState(true);
+  const [frontNose, setFrontNose] = useState('0.8');
+  const [frontZAbs, setFrontZAbs] = useState('12');
+  const [frontResult, setFrontResult] = useState('');
+
+  // 후면부 계단식 황삭
+  const [backOpen, setBackOpen] = useState(true);
+  const [insertT, setInsertT] = useState('3');
+  const [backNose, setBackNose] = useState('0.4');
+  const [stepZ, setStepZ] = useState('2');
+  const [stepIdx, setStepIdx] = useState(1);
+  const [allCoordOpen, setAllCoordOpen] = useState(false);
+  const [zCutStep, setZCutStep] = useState('1.5');
+  const [stepCoords, setStepCoords] = useState<string>('');
+
   const [calculated, setCalculated] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const visibleTypes = page === 1 ? ROUND_TYPES.slice(0, 10) : ROUND_TYPES.slice(4, 10);
+  const visibleTypes = page === 1 ? ROUND_TYPES.slice(0, 10) : ROUND_TYPES.slice(10, 15);
+
+  const calcFrontRough = () => {
+    const r = Math.max(1, parseFloat(mainR) || 15);
+    const zVal = Math.abs(parseFloat(frontZAbs) || 0);
+    const rn = parseFloat(frontNose) || 0.4;
+    const xAtZ = round(2 * Math.sqrt(Math.max(0, (r + rn) ** 2 - Math.max(0, r - zVal) ** 2)), 3);
+    setFrontResult(`Z -${zVal.toFixed(3)} 위치 전면부 보정 X = Ø ${xAtZ}`);
+  };
+
+  const genBackStepCoords = () => {
+    const r = Math.max(1, parseFloat(mainR) || 15);
+    const l = Math.max(2, parseFloat(lenL) || 25);
+    const dz = Math.max(0.2, parseFloat(zCutStep) || 1.5);
+    const tW = parseFloat(insertT) || 3;
+    const lines = [`(BACK STEP ROUGHING / INSERT T=${tW} / STEP Z=${dz})`];
+    for (let z = l / 2; z <= l; z += dz) {
+      const dist = z - l / 2;
+      const xDia = round(2 * Math.sqrt(Math.max(0, r * r - dist * dist)), 3);
+      lines.push(`G00 Z-${round(z + tW, 3).toFixed(3)} / G01 X${xDia.toFixed(3)}`);
+    }
+    setStepCoords(lines.join('\n'));
+  };
 
   let res = null;
   let error = '';
@@ -46,22 +97,29 @@ export const RoundView: React.FC = () => {
         typeId: selected.id,
         d1: parseFloat(d1) || 20,
         d2: parseFloat(d2) || 50,
-        mainR: parseFloat(mainR) || 10,
-        cornerR1: parseFloat(r1) || 0,
-        cornerR2: parseFloat(r2) || 0,
-        lengthL: parseFloat(lenL) || 20,
+        mainR: parseFloat(mainR) || 15,
+        cornerR1: parseFloat(cornerR1) || 0,
+        cornerR2: parseFloat(cornerR2) || 0,
+        lengthL: parseFloat(lenL) || 30,
         noseR: parseFloat(noseR) || 0.4,
+        zStart: parseFloat(zStart) || 0,
+        allowance: roughMode === 'Rgh' ? 0.2 : 0,
       });
     } catch (e: unknown) {
       error = e instanceof Error ? e.message : '계산 오류';
     }
   }
 
+  // 후면부 스텝 미리보기 계산
+  const rVal = Math.max(1, parseFloat(mainR) || 15);
+  const sZ = Math.max(0.5, parseFloat(stepZ) || 2);
+  const curBackZ = round(stepIdx * sZ, 3);
+  const curBackX = round(2 * Math.sqrt(Math.max(0, rVal * rVal - Math.min(rVal, curBackZ) ** 2)), 3);
+
   return (
     <div className="page-pad">
       {!selected ? (
         <>
-          {/* 상단 형상 선택 바 (사진 19904.jpg 동일) */}
           <div className="round-top-bar">
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <span style={{ fontWeight: 800, fontSize: 14 }}>형상 선택</span>
@@ -70,76 +128,222 @@ export const RoundView: React.FC = () => {
               </button>
               <span style={{ color: '#34d399', fontWeight: 800, fontSize: 13 }}>{page} / 2</span>
             </div>
+            <span style={{ fontSize: 12, color: '#94a3b8', fontWeight: 700 }}>
+              {page === 1 ? '외경 (1~10)' : '내경 (11~15)'}
+            </span>
           </div>
 
-          {/* TYPE 1~10 그리드 (모든 타입 무료 오픈) */}
           <div className="shape-grid">
             {visibleTypes.map((t) => (
               <div
                 key={t.id}
                 className="round-type-card"
-                onClick={() => { setSelected(t); setCalculated(false); }}
+                onClick={() => { setSelected(t); setCalculated(false); setFrontResult(''); setStepCoords(''); }}
               >
                 <div className="round-card-head">
                   <span className="type-tag">TYPE {t.id}</span>
-                  <span className="free-tag">OPEN FREE</span>
+                  <span className="free-tag">{t.internal ? '내경 FREE' : '외경 FREE'}</span>
                 </div>
                 <div className="blueprint-white">
-                  <svg viewBox="0 0 180 110" style={{ width: '100%', height: '100%' }}>
-                    <defs>
-                      <linearGradient id={`rtGrad${t.id}`} x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#334155" />
-                        <stop offset="42%" stopColor="#cbd5e1" />
-                        <stop offset="100%" stopColor="#1e293b" />
-                      </linearGradient>
-                    </defs>
-                    <path d={t.svgPath} fill={`url(#rtGrad${t.id})`} stroke="#0f172a" strokeWidth="1.5" />
-                    <line x1="12" y1="55" x2="168" y2="55" stroke="#64748b" strokeWidth="0.8" strokeDasharray="4 2" />
-                    <text x="68" y="13" fill="#0f172a" fontSize="9.5" fontWeight="800">Main R</text>
-                    <text x="10" y="104" fill="#334155" fontSize="9" fontWeight="700">{t.name}</text>
-                  </svg>
+                  <img src={t.img} alt={`TYPE ${t.id}`} className="blueprint-img" />
                 </div>
               </div>
             ))}
           </div>
         </>
       ) : (
+        /* 상세 계산 화면 (사진 19942.jpg / 19944.jpg / 19946.jpg 동일 구조) */
         <>
-          <div className="calc-panel">
-            <div className="pill-action-row">
-              <button className="pill-btn" onClick={() => setSelected(null)}>
-                <ChevronUp size={15} /> 선택하기
-              </button>
-              <button className="pill-btn pill-btn-reset" onClick={() => { setD1(''); setD2(''); setMainR(''); setR1(''); setR2(''); setLenL(''); setCalculated(false); }}>
-                <RotateCcw size={14} /> 초기화
-              </button>
-              <button className="pill-btn pill-btn-calc" onClick={() => setCalculated(true)}>
-                <Calculator size={14} /> 계산하기
-              </button>
+          <div className="round-detail-bar">
+            <div>
+              <div style={{ fontSize: 19, fontWeight: 900, color: '#38bdf8' }}>TYPE {selected.id}</div>
+              <div style={{ fontSize: 11, color: '#94a3b8' }}>CNC ROUND CALC · {selected.name}</div>
             </div>
-
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-              <span style={{ color: '#c084fc', fontWeight: 900, fontSize: 15 }}>TYPE {selected.id} · {selected.name}</span>
-              <button className="ex-btn" onClick={() => { setD1('20'); setD2('50'); setMainR('15'); setR1('3'); setR2('3'); setLenL('25'); setNoseR('0.4'); setCalculated(true); }}>
-                예제
-              </button>
-            </div>
-
-            <div className="grid-2">
-              <div className="ul-field"><span>D1 (소경)</span><input type="number" value={d1} onChange={(e) => setD1(e.target.value)} /></div>
-              <div className="ul-field"><span>D2 (대경)</span><input type="number" value={d2} onChange={(e) => setD2(e.target.value)} /></div>
-              <div className="ul-field"><span>Main R</span><input type="number" value={mainR} onChange={(e) => setMainR(e.target.value)} /></div>
-              <div className="ul-field"><span>길이 L</span><input type="number" value={lenL} onChange={(e) => setLenL(e.target.value)} /></div>
-              <div className="ul-field"><span>Corner R1</span><input type="number" value={r1} onChange={(e) => setR1(e.target.value)} /></div>
-              <div className="ul-field"><span>Corner R2</span><input type="number" value={r2} onChange={(e) => setR2(e.target.value)} /></div>
-              <div className="ul-field" style={{ gridColumn: '1 / -1' }}><span>공구 NOSE R</span><input type="number" step="0.2" value={noseR} onChange={(e) => setNoseR(e.target.value)} /></div>
-            </div>
+            <div style={{ display: 'flex', gap: 6 }}><button className="ex-btn" onClick={() => { setD1('20'); setD2('50'); setLenL('30'); setMainR('25'); setCornerR1('2'); setCornerR2('2'); setNoseR('0.4'); setCalculated(true); }}>예제</button><button className="btn" onClick={() => setSelected(null)}>뒤로</button></div>
           </div>
 
-          {error && <div className="error-box">{error}</div>}
+          {/* 상단 대형 흰색 도면 카드 + 확대 버튼 */}
+          <div className="round-hero-white">
+            <img src={selected.img} alt={`TYPE ${selected.id}`} className="round-hero-img" />
+            <button className="zoom-fab" onClick={() => setZoomImg(true)} title="도면 확대">
+              <Search size={18} />
+            </button>
+          </div>
+
+          <button className="shape-view-btn" onClick={() => setShowShapeNote(!showShapeNote)}>
+            📐 형상 보기 {showShapeNote ? '닫기' : ''}
+          </button>
+
+          {showShapeNote && (
+            <div className="card" style={{ fontSize: 12, color: '#cbd5e1' }}>
+              • <b>TYPE {selected.id} ({selected.name})</b>: {selected.internal ? '내경 보링 바(Tip 2)' : '외경 선삭 공구(Tip 3)'} 기준 노즈 R 자동 보정이 적용됩니다.<br />
+              • Z 좌표는 공작물 우측 단면(Z0) 기준으로 좌측 방향(-)으로 자동 계산됩니다.
+            </div>
+          )}
+
+          {/* 다크 둥근 타일형 입력 그리드 (사진 19942.jpg / 19946.jpg 동일) */}
+          <div className="round-tile-card">
+            <div className="tile-grid-3">
+              <div className="dark-tile">
+                <label style={{ color: '#34d399' }}>{selected.id <= 4 ? 'D (외경)' : 'D2 (대경)'}</label>
+                <input type="number" inputMode="decimal" value={d2} onChange={(e) => setD2(e.target.value)} />
+              </div>
+              <div className="dark-tile">
+                <label style={{ color: '#34d399' }}>L (길이)</label>
+                <input type="number" inputMode="decimal" value={lenL} onChange={(e) => setLenL(e.target.value)} />
+              </div>
+              <div className="dark-tile">
+                <label style={{ color: '#38bdf8' }}>Main R</label>
+                <input type="number" inputMode="decimal" value={mainR} onChange={(e) => setMainR(e.target.value)} />
+              </div>
+            </div>
+
+            <div className="tile-grid-2">
+              {selected.id >= 5 && (
+                <div className="dark-tile">
+                  <label style={{ color: '#38bdf8' }}>D1 (소경)</label>
+                  <input type="number" inputMode="decimal" value={d1} onChange={(e) => setD1(e.target.value)} />
+                </div>
+              )}
+              <div className="dark-tile">
+                <label style={{ color: '#facc15' }}>{selected.id >= 5 ? 'Corner R(1)' : 'Corner R'}</label>
+                <input type="number" inputMode="decimal" value={cornerR1} onChange={(e) => setCornerR1(e.target.value)} />
+              </div>
+              {selected.id >= 5 && (
+                <div className="dark-tile">
+                  <label style={{ color: '#facc15' }}>Corner R(2)</label>
+                  <input type="number" inputMode="decimal" value={cornerR2} onChange={(e) => setCornerR2(e.target.value)} />
+                </div>
+              )}
+              <div className="dark-tile">
+                <label style={{ color: '#facc15' }}>노즈 R</label>
+                <input type="number" step="0.2" inputMode="decimal" value={noseR} onChange={(e) => setNoseR(e.target.value)} />
+              </div>
+            </div>
+
+            {selected.hasRoughPanels && (
+              <div className="tile-grid-2">
+                <div className="dark-tile">
+                  <label style={{ color: '#facc15' }}>Z 시작점</label>
+                  <input type="number" inputMode="decimal" value={zStart} onChange={(e) => setZStart(e.target.value)} />
+                </div>
+                <div className="dark-tile">
+                  <label style={{ color: '#facc15' }}>황삭 여유</label>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 4 }}>
+                    <div className="rgh-fin-toggle">
+                      <button className={roughMode === 'Fin' ? 'active' : ''} onClick={() => setRoughMode('Fin')}>Fin</button>
+                      <button className={roughMode === 'Rgh' ? 'active' : ''} onClick={() => setRoughMode('Rgh')}>Rgh</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* 전면부 황삭 / 후면부 계단식 황삭 (TYPE 1, 2, 10, 15 — 사진 19942/19944.jpg 동일) */}
+          {selected.hasRoughPanels && (
+            <>
+              <div className="round-tile-card">
+                <div className="card-title" style={{ marginBottom: frontOpen ? 10 : 0 }}>
+                  <span style={{ color: '#38bdf8' }}>전면부 황삭</span>
+                  <button className="btn" onClick={() => setFrontOpen(!frontOpen)}>
+                    {frontOpen ? <>닫기 <ChevronUp size={13} /></> : <>열기 <ChevronDown size={13} /></>}
+                  </button>
+                </div>
+                {frontOpen && (
+                  <>
+                    <div className="tile-grid-2">
+                      <div className="dark-tile">
+                        <label>노즈 R</label>
+                        <input type="number" step="0.2" value={frontNose} onChange={(e) => setFrontNose(e.target.value)} />
+                      </div>
+                      <div className="dark-tile">
+                        <label style={{ color: '#fda4af' }}>Z가공거리 (Z-Abs)</label>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+                          <span style={{ color: '#fda4af', fontWeight: 900 }}>-</span>
+                          <input type="number" value={frontZAbs} onChange={(e) => setFrontZAbs(e.target.value)} style={{ width: 70 }} />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="range-box">
+                      <div style={{ fontSize: 12, color: '#cbd5e1', marginBottom: 6, fontWeight: 700 }}>가공범위</div>
+                      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 10 }}>
+                        <span className="z-pill-blue">Z +{Number(zStart || 0).toFixed(3)}</span>
+                        <span>▶</span>
+                        <span className="z-pill-red">Z -{Math.abs(parseFloat(frontZAbs) || 0).toFixed(3)}</span>
+                      </div>
+                    </div>
+                    <button className="blue-full-btn" onClick={calcFrontRough}>
+                      <Calculator size={15} /> 전면부 계산
+                    </button>
+                    {frontResult && <div className="stat-box" style={{ marginTop: 8, textAlign: 'center', color: '#38bdf8', fontWeight: 800 }}>{frontResult}</div>}
+                  </>
+                )}
+              </div>
+
+              <div className="round-tile-card">
+                <div className="card-title" style={{ marginBottom: backOpen ? 10 : 0 }}>
+                  <span style={{ color: '#38bdf8' }}>후면부 계단식 황삭</span>
+                  <button className="btn" onClick={() => setBackOpen(!backOpen)}>
+                    {backOpen ? <>닫기 <ChevronUp size={13} /></> : <>열기 <ChevronDown size={13} /></>}
+                  </button>
+                </div>
+                {backOpen && (
+                  <>
+                    <div className="tile-grid-2">
+                      <div className="dark-tile"><label>INSERT T (두께)</label><input type="number" value={insertT} onChange={(e) => setInsertT(e.target.value)} /></div>
+                      <div className="dark-tile"><label>노즈 R</label><input type="number" step="0.2" value={backNose} onChange={(e) => setBackNose(e.target.value)} /></div>
+                    </div>
+                    <div className="tile-grid-3">
+                      <div className="dark-tile"><label style={{ color: '#38bdf8' }}>STEP-Z (증분)</label><input type="number" value={stepZ} onChange={(e) => setStepZ(e.target.value)} /></div>
+                      <div className="dark-tile"><label>X 결과 (X-Val)</label><div className="tile-val">{curBackX}</div></div>
+                      <div className="dark-tile"><label style={{ color: '#fda4af' }}>Z-ABS (절대)</label><div className="tile-val" style={{ color: '#fda4af' }}>-{curBackZ}</div></div>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'center', gap: 8, margin: '8px 0' }}>
+                      <button className="btn btn-primary" onClick={() => setStepIdx(Math.max(0, stepIdx - 1))}><ArrowLeft size={15} /></button>
+                      <button className="btn btn-primary" onClick={() => setStepIdx(stepIdx + 1)}><ArrowRight size={15} /></button>
+                    </div>
+
+                    <div className="accordion-green">
+                      <button className="accordion-head" onClick={() => setAllCoordOpen(!allCoordOpen)}>
+                        <span>전체 좌표 생성</span>
+                        {allCoordOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                      </button>
+                      {allCoordOpen && (
+                        <div style={{ marginTop: 10 }}>
+                          <div className="tile-grid-2">
+                            <div className="dark-tile"><label>Z 절입량</label><input type="number" step="0.5" value={zCutStep} onChange={(e) => setZCutStep(e.target.value)} /></div>
+                            <div className="dark-tile"><label>추천 절입량</label><div className="tile-val" style={{ color: '#34d399' }}>1.5</div></div>
+                          </div>
+                          <button className="green-full-btn" style={{ marginTop: 6 }} onClick={genBackStepCoords}>좌표 생성</button>
+                          {stepCoords && <div className="gcode-box" style={{ marginTop: 8 }}>{stepCoords}</div>}
+                        </div>
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
+            </>
+          )}
+
+          {/* 하단 대형 계산하기 + 초기화 버튼 (사진 19942/19946.jpg 동일) */}
+          <div className="bottom-calc-bar">
+            <button className="green-full-btn" style={{ flex: 2 }} onClick={() => setCalculated(true)}>
+              <Calculator size={16} /> 계산하기
+            </button>
+            <button
+              className="btn"
+              style={{ flex: 1, padding: '13px 10px', fontSize: 14 }}
+              onClick={() => { setD1(''); setD2(''); setLenL(''); setMainR(''); setCornerR1(''); setCornerR2(''); setCalculated(false); }}
+            >
+              <RotateCcw size={15} /> 초기화
+            </button>
+          </div>
+
+          {error && <div className="error-box" style={{ marginTop: 10 }}>{error}</div>}
 
           {res && (
-            <div className="card">
+            <div className="card" style={{ marginTop: 10 }}>
               <div className="card-title">
                 <span>정밀 보정 접점 (유효 Main R{res.effMainR})</span>
                 <button className="btn btn-primary" onClick={() => { navigator.clipboard?.writeText(res.gcode); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
@@ -158,16 +362,14 @@ export const RoundView: React.FC = () => {
             </div>
           )}
 
-          <div className="card" style={{ padding: 8 }}>
-            <div className="blueprint-white" style={{ borderRadius: 10, height: 150 }}>
-              <svg viewBox="0 0 180 110" style={{ width: '100%', height: '100%' }}>
-                <path d={selected.svgPath} fill="#94a3b8" stroke="#0f172a" strokeWidth="1.8" />
-                <line x1="12" y1="55" x2="168" y2="55" stroke="#475569" strokeDasharray="4 2" />
-                <text x="68" y="14" fill="#0f172a" fontSize="10" fontWeight="800">Main R{mainR || '?'}</text>
-                <text x="12" y="102" fill="#0f172a" fontSize="9.5" fontWeight="700">{selected.desc}</text>
-              </svg>
+          {zoomImg && (
+            <div className="modal-backdrop" onClick={() => setZoomImg(false)}>
+              <div className="modal-box" style={{ background: '#ffffff', padding: 12 }} onClick={(e) => e.stopPropagation()}>
+                <img src={selected.img} alt={`TYPE ${selected.id}`} style={{ width: '100%', display: 'block', borderRadius: 8 }} />
+                <button className="btn btn-primary" style={{ width: '100%', marginTop: 10 }} onClick={() => setZoomImg(false)}>닫기</button>
+              </div>
             </div>
-          </div>
+          )}
         </>
       )}
     </div>
