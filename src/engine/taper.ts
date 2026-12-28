@@ -15,12 +15,16 @@ export interface TaperInput {
   startZ: number;
   endZ: number;
   tool: ToolSpec;
+  zMargin?: number;
+  reverseNose?: boolean;
   feedRate?: number;
 }
 
 export interface TaperResult {
   angleDeg: number;
   taperLength: number;
+  deltaZ: number;
+  deltaX: number;
   theoreticalStart: LathePoint;
   theoreticalEnd: LathePoint;
   compensatedStart: LathePoint;
@@ -29,14 +33,26 @@ export interface TaperResult {
 }
 
 export function calculateTaper(input: TaperInput): TaperResult {
-  const { side, startX, endX, startZ, endZ, tool, feedRate = 0.15 } = input;
-  const pStart = toVec2({ x: startX, z: startZ });
-  const pEnd = toVec2({ x: endX, z: endZ });
+  const {
+    side,
+    startX,
+    endX,
+    startZ,
+    endZ,
+    tool,
+    zMargin = 0,
+    reverseNose = false,
+    feedRate = 0.15,
+  } = input;
+
+  const effSide: MachiningSide = reverseNose ? (side === 'OD' ? 'ID' : 'OD') : side;
+  const pStart = toVec2({ x: startX, z: startZ + zMargin });
+  const pEnd = toVec2({ x: endX, z: endZ + zMargin });
 
   const dr = Math.abs(pEnd.r - pStart.r);
   const dz = Math.abs(pEnd.z - pStart.z);
   if (dr < 1e-6 || dz < 1e-6) {
-    throw new Error('시작점과 끝점의 X, Z 값이 서로 달라야 테이퍼를 계산할 수 있습니다.');
+    throw new Error('시작점(T1)과 끝점(T2)의 X, Z 값이 서로 달라야 합니다.');
   }
 
   const angleDeg = round((Math.atan2(dr, dz) * 180) / Math.PI, 4);
@@ -48,9 +64,9 @@ export function calculateTaper(input: TaperInput): TaperResult {
 
   const cylP1: Vec2 = { r: pEnd.r, z: pEnd.z };
   const cylP2: Vec2 = { r: pEnd.r, z: pEnd.z - 10 };
-  const cylNormal: Vec2 = { r: side === 'OD' ? 1 : -1, z: 0 };
+  const cylNormal: Vec2 = { r: effSide === 'OD' ? 1 : -1, z: 0 };
 
-  const taperNormal = getOutwardNormal(pStart, pEnd, side);
+  const taperNormal = getOutwardNormal(pStart, pEnd, effSide);
 
   const centerStart = intersectOffsetLines(
     faceP1, faceP2, faceNormal,
@@ -82,6 +98,8 @@ export function calculateTaper(input: TaperInput): TaperResult {
   return {
     angleDeg,
     taperLength,
+    deltaZ: round(dz, 3),
+    deltaX: round(Math.abs(endX - startX), 3),
     theoreticalStart: { x: startX, z: startZ },
     theoreticalEnd: { x: endX, z: endZ },
     compensatedStart: compStart,

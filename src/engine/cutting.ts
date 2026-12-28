@@ -8,9 +8,9 @@ export interface MaterialPreset {
   vcDrill: number;
   feedFinish: number;
   feedRough: number;
-  tensileMPa: number;       // 인장강도
-  thermalCond: number;      // 열전도율 (W/m·K)
-  deformationIndex: number; // 변형 위험 지수 (1~100)
+  tensileMPa: number;
+  thermalCond: number;
+  deformationIndex: number;
   deformationRisk: '낮음' | '보통' | '높음';
   note: string;
 }
@@ -33,7 +33,7 @@ export interface DrillMakerPreset {
   vcP: number;
   vcM: number;
   vcN: number;
-  feedFactor: number; // 직경 대비 이송 계수 (f = D * feedFactor)
+  feedFactor: number;
 }
 
 export const DRILL_MAKER_PRESETS: DrillMakerPreset[] = [
@@ -64,10 +64,7 @@ export function calculateCutting(input: CuttingCalcInput): CuttingCalcResult {
   if (diameter <= 0) throw new Error('직경은 0보다 커야 합니다.');
 
   const rpm = Math.round((1000 * vc) / (Math.PI * diameter));
-  const feedPerMin =
-    mode === 'MILLING'
-      ? round(rpm * feed * flutes, 1)
-      : round(rpm * feed, 1);
+  const feedPerMin = mode === 'MILLING' ? round(rpm * feed * flutes, 1) : round(rpm * feed, 1);
 
   if (mode === 'TURNING' && noseRadius > 0) {
     const rz = round(((feed * feed) / (8 * noseRadius)) * 1000, 2);

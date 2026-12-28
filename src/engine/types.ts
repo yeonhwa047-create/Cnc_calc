@@ -16,3 +16,4 @@ export interface ToolSpec {
 }
 
 export type MachiningSide = 'OD' | 'ID';
+export type UnitMode = 'mm' | 'in';

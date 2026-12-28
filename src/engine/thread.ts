@@ -51,7 +51,6 @@ export function calculateThread(input: ThreadCalcInput): ThreadCalcResult {
   const minorDia = round(majorDia - 2 * threadHeight, 3);
   const tapDrillDia = round(majorDia - pitch, 2);
 
-  // 관용 테이퍼 나사 1/16 (반경 기준 1/32)
   const travelZ = Math.abs(zEnd) + 5;
   const taperR = taper ? round((travelZ / 32) * (type === 'EXTERNAL' ? -1 : 1), 3) : 0;
   const rParam = taper ? ` R${taperR.toFixed(3)}` : '';
@@ -79,10 +78,7 @@ export function calculateThread(input: ThreadCalcInput): ThreadCalcResult {
     for (let i = 1; i <= passes; i++) {
       const ratio = Math.sqrt(i / passes);
       const depth = threadHeight * ratio;
-      const xVal =
-        type === 'EXTERNAL'
-          ? round(majorDia - 2 * depth, 3)
-          : round(minorDia + 2 * depth, 3);
+      const xVal = type === 'EXTERNAL' ? round(majorDia - 2 * depth, 3) : round(minorDia + 2 * depth, 3);
       if (i === 1) {
         lines.push(`G92 X${xVal.toFixed(3)} Z${zEnd.toFixed(3)}${rParam} F${pitch.toFixed(3)}`);
       } else {

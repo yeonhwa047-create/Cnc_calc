@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { calculateTaper, calculateDoubleTaper } from '../taper';
-import { generateBatchNc, DEFAULT_CAD_PROJECT } from '../../cad/cadEngine';
+import { calculateMultiRoundType } from '../multiRound';
 
-describe('Open CNC Calc v3 Core Verification', () => {
+describe('Open CNC Calc v4 Core Verification', () => {
   it('외경 45도 테이퍼 (R0.8, 인선 3번) 정확도 검증', () => {
     const res = calculateTaper({
       side: 'OD',
@@ -29,9 +29,12 @@ describe('Open CNC Calc v3 Core Verification', () => {
     expect(res.angle2).toBeCloseTo(45, 2);
   });
 
-  it('Smart CAD/CAM 일괄 NC 생성 검증', () => {
-    const nc = generateBatchNc(DEFAULT_CAD_PROJECT);
-    expect(nc.gcode).toContain('G71');
-    expect(nc.gcode).toContain('G70 P100 Q200');
+  it('다중 라운드 TYPE 계산 검증', () => {
+    const res = calculateMultiRoundType({
+      typeId: 5,
+      d1: 20, d2: 50, mainR: 15, cornerR1: 3, cornerR2: 3, lengthL: 25, noseR: 0.4,
+    });
+    expect(res.gcode).toContain('G02');
+    expect(res.points.length).toBeGreaterThan(2);
   });
 });

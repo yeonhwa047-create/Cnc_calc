@@ -21,39 +21,39 @@ export const ThreadView: React.FC = () => {
   });
 
   return (
-    <div className="page-body">
-      <div className="card">
-        <div className="card-title">나사 규격 및 가공 조건</div>
-        <div className="segmented">
-          <button className={type === 'EXTERNAL' ? 'active' : ''} onClick={() => setType('EXTERNAL')}>수나사 (외경)</button>
-          <button className={type === 'INTERNAL' ? 'active' : ''} onClick={() => setType('INTERNAL')}>암나사 (내경)</button>
-        </div>
-
-        <div className="grid-2">
-          <div className="field" style={{ gridColumn: '1 / -1' }}>
-            <label>규격 선택 (M / PT / PF / NPT / UNC)</label>
-            <select value={presetIdx} onChange={(e) => setPresetIdx(Number(e.target.value))}>
-              {THREAD_PRESETS.map((p, i) => (<option key={p.label} value={i}>{p.label}</option>))}
-            </select>
-          </div>
-          <div className="field">
-            <label>사이클 방식</label>
-            <select value={cycle} onChange={(e) => setCycle(e.target.value as 'G76' | 'G92')}>
-              <option value="G76">FANUC G76 (복합)</option>
-              <option value="G92">FANUC G92 (단일)</option>
-            </select>
-          </div>
-          <div className="field"><label>나사 끝 Z (mm)</label><input type="number" value={zEnd} onChange={(e) => setZEnd(e.target.value)} /></div>
+    <div className="page-pad">
+      <div className="taper-tab-wrap">
+        <div className="tab-row-2">
+          <button className={`metal-tab ${type === 'EXTERNAL' ? 'active' : ''}`} onClick={() => setType('EXTERNAL')}>수나사 (외경)</button>
+          <button className={`metal-tab ${type === 'INTERNAL' ? 'active' : ''}`} onClick={() => setType('INTERNAL')}>암나사 (내경)</button>
         </div>
       </div>
 
       <div className="card">
-        <div className="card-title">나사 제원 ({spec.angle}° / P{spec.pitch})</div>
+        <div className="grid-2">
+          <div className="field" style={{ gridColumn: '1 / -1' }}>
+            <label>나사 규격 (M / PT / PF / NPT / UNC)</label>
+            <select value={presetIdx} onChange={(e) => setPresetIdx(Number(e.target.value))}>
+              {THREAD_PRESETS.map((p, i) => <option key={p.label} value={i}>{p.label}</option>)}
+            </select>
+          </div>
+          <div className="field">
+            <label>사이클</label>
+            <select value={cycle} onChange={(e) => setCycle(e.target.value as 'G76' | 'G92')}>
+              <option value="G76">FANUC G76</option>
+              <option value="G92">FANUC G92</option>
+            </select>
+          </div>
+          <div className="field"><label>나사 끝 Z</label><input type="number" value={zEnd} onChange={(e) => setZEnd(e.target.value)} /></div>
+        </div>
+      </div>
+
+      <div className="card">
         <div className="result-grid">
           <div className="stat-box"><div className="stat-label">외경 (Major Ø)</div><div className="stat-value">{spec.majorDia} mm</div></div>
           <div className="stat-box"><div className="stat-label">골지름 (Minor Ø)</div><div className="stat-value">{res.minorDia} mm</div></div>
-          <div className="stat-box"><div className="stat-label">나사산 높이 (편측)</div><div className="stat-value">{res.threadHeight} mm</div></div>
-          <div className="stat-box"><div className="stat-label">암나사 권장 하공경</div><div className="stat-value">Ø {res.tapDrillDia}</div></div>
+          <div className="stat-box"><div className="stat-label">나사산 높이</div><div className="stat-value">{res.threadHeight} mm</div></div>
+          <div className="stat-box"><div className="stat-label">권장 하공경</div><div className="stat-value">Ø {res.tapDrillDia}</div></div>
         </div>
       </div>
 
@@ -61,7 +61,7 @@ export const ThreadView: React.FC = () => {
         <div className="card-title">
           <span>FANUC {cycle} G-Code</span>
           <button className="btn btn-primary" onClick={() => { navigator.clipboard?.writeText(res.gcode); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
-            <Copy size={14} /> {copied ? '복사됨!' : '코드 복사'}
+            <Copy size={13} /> {copied ? '복사됨!' : '코드 복사'}
           </button>
         </div>
         <div className="gcode-box">{res.gcode}</div>

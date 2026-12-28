@@ -23,7 +23,6 @@ export const CadCamWorkspace: React.FC<CadCamWorkspaceProps> = ({ project, onCha
   const [viewMode, setViewMode] = useState<ViewportMode>('DRAW_2D');
   const [panelTab, setPanelTab] = useState<PanelTab>('PAD');
 
-  // 8방향 패드 상태
   const [padDir, setPadDir] = useState<PadDir>('W');
   const [arcMode, setArcMode] = useState<'ARC_CW' | 'ARC_CCW'>('ARC_CCW');
   const [stepX, setStepX] = useState('40');
@@ -33,7 +32,6 @@ export const CadCamWorkspace: React.FC<CadCamWorkspaceProps> = ({ project, onCha
   const [cornerR, setCornerR] = useState('0');
   const [copied, setCopied] = useState(false);
 
-  // 2D/3D 시뮬 상태
   const nc = generateBatchNc(project);
   const [playing, setPlaying] = useState(true);
   const [stepIdx, setStepIdx] = useState(nc.steps.length);
@@ -55,7 +53,7 @@ export const CadCamWorkspace: React.FC<CadCamWorkspaceProps> = ({ project, onCha
     if (viewMode !== 'SIM_3D' || !mountRef.current) return;
     const container = mountRef.current;
     const width = container.clientWidth || 340;
-    const height = container.clientHeight || 250;
+    const height = container.clientHeight || 240;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x020617);
@@ -90,10 +88,7 @@ export const CadCamWorkspace: React.FC<CadCamWorkspaceProps> = ({ project, onCha
     project.segments.forEach((s) => {
       lathePts.push(new THREE.Vector2(Math.max(s.x / 2, innerR + 0.1), s.z + zOffset));
     });
-    const lastZ =
-      project.segments.length > 0
-        ? project.segments[project.segments.length - 1].z
-        : -project.stockLen;
+    const lastZ = project.segments.length > 0 ? project.segments[project.segments.length - 1].z : -project.stockLen;
     lathePts.push(new THREE.Vector2(innerR, lastZ + zOffset));
     if (innerR > 0 && project.drillDepth < 0) {
       lathePts.push(new THREE.Vector2(innerR, Math.max(lastZ, project.drillDepth) + zOffset));
@@ -113,23 +108,9 @@ export const CadCamWorkspace: React.FC<CadCamWorkspaceProps> = ({ project, onCha
     pivot.add(new THREE.Mesh(geom, mat));
 
     if (showStock) {
-      const stockGeom = new THREE.CylinderGeometry(
-        project.stockDia / 2,
-        project.stockDia / 2,
-        project.stockLen,
-        36,
-        1,
-        true,
-        0,
-        phiLength
-      );
+      const stockGeom = new THREE.CylinderGeometry(project.stockDia / 2, project.stockDia / 2, project.stockLen, 36, 1, true, 0, phiLength);
       stockGeom.rotateZ(-Math.PI / 2);
-      const stockMat = new THREE.MeshBasicMaterial({
-        color: 0x38bdf8,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.18,
-      });
+      const stockMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.18 });
       pivot.add(new THREE.Mesh(stockGeom, stockMat));
     }
 
@@ -151,10 +132,7 @@ export const CadCamWorkspace: React.FC<CadCamWorkspaceProps> = ({ project, onCha
     };
   }, [viewMode, cutMode, showStock, project]);
 
-  const lastPt =
-    project.segments.length > 0
-      ? project.segments[project.segments.length - 1]
-      : { x: project.startX, z: project.startZ };
+  const lastPt = project.segments.length > 0 ? project.segments[project.segments.length - 1] : { x: project.startX, z: project.startZ };
 
   const handlePadSelect = (dir: PadDir) => {
     setPadDir(dir);
@@ -197,29 +175,19 @@ export const CadCamWorkspace: React.FC<CadCamWorkspaceProps> = ({ project, onCha
 
   const ghostPoints =
     project.ghostSegments.length > 0
-      ? [
-          `${mapZ(project.startZ)},${mapX(project.startX)}`,
-          ...project.ghostSegments.map((s) => `${mapZ(s.z)},${mapX(s.x)}`),
-        ].join(' ')
+      ? [`${mapZ(project.startZ)},${mapX(project.startX)}`, ...project.ghostSegments.map((s) => `${mapZ(s.z)},${mapX(s.x)}`)].join(' ')
       : '';
 
   const visibleSteps = nc.steps.slice(0, stepIdx);
   const activeStep = visibleSteps[visibleSteps.length - 1];
 
   return (
-    <div className="page-body">
-      {/* 상단 통합 뷰포트 카드 */}
-      <div className="card" style={{ padding: 11 }}>
-        <div className="segmented" style={{ marginBottom: 10 }}>
-          <button className={viewMode === 'DRAW_2D' ? 'active' : ''} onClick={() => setViewMode('DRAW_2D')}>
-            2D 도면
-          </button>
-          <button className={viewMode === 'SIM_2D' ? 'active' : ''} onClick={() => setViewMode('SIM_2D')}>
-            2D 경로시뮬
-          </button>
-          <button className={viewMode === 'SIM_3D' ? 'active' : ''} onClick={() => setViewMode('SIM_3D')}>
-            3D 단면시뮬
-          </button>
+    <div className="page-pad">
+      <div className="card" style={{ padding: 10 }}>
+        <div className="segmented" style={{ marginBottom: 9 }}>
+          <button className={viewMode === 'DRAW_2D' ? 'active' : ''} onClick={() => setViewMode('DRAW_2D')}>2D 도면</button>
+          <button className={viewMode === 'SIM_2D' ? 'active' : ''} onClick={() => setViewMode('SIM_2D')}>2D 경로시뮬</button>
+          <button className={viewMode === 'SIM_3D' ? 'active' : ''} onClick={() => setViewMode('SIM_3D')}>3D 단면시뮬</button>
         </div>
 
         {viewMode === 'DRAW_2D' && (
@@ -235,29 +203,23 @@ export const CadCamWorkspace: React.FC<CadCamWorkspaceProps> = ({ project, onCha
                 stroke="#475569"
                 strokeDasharray="3 3"
               />
-              {ghostPoints && (
-                <polyline points={ghostPoints} fill="none" stroke="#c084fc" strokeWidth="1.6" strokeDasharray="4 3" />
-              )}
+              {ghostPoints && <polyline points={ghostPoints} fill="none" stroke="#c084fc" strokeWidth="1.6" strokeDasharray="4 3" />}
               <polyline points={profilePoints} fill="none" stroke="#38bdf8" strokeWidth="2.6" />
               {project.segments.map((s) => (
-                <circle key={s.id} cx={mapZ(s.z)} cy={mapX(s.x)} r="3.5" fill={s.type === 'LINE' ? '#22c55e' : '#f59e0b'} />
+                <circle key={s.id} cx={mapZ(s.z)} cy={mapX(s.x)} r="3.5" fill={s.type === 'LINE' ? '#34d399' : '#f59e0b'} />
               ))}
               <text x="12" y="18" fill="#38bdf8" fontSize="10.5">
                 소재 Ø{project.stockDia}×L{project.stockLen} | 끝점 X{lastPt.x} Z{lastPt.z}
               </text>
             </svg>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              {SAMPLE_PROJECTS.map((sp, i) => (
-                <button
-                  key={sp.name}
-                  className="btn"
-                  onClick={() => onChange({ ...project, ...sp.project, segments: [...(sp.project.segments || [])] })}
-                >
+              {SAMPLE_PROJECTS.map((sp) => (
+                <button key={sp.name} className="btn" onClick={() => onChange({ ...project, ...sp.project, segments: [...(sp.project.segments || [])] })}>
                   샘플: {sp.name}
                 </button>
               ))}
               <button className="btn" onClick={() => onChange({ ...project, ghostSegments: [...project.segments] })}>
-                <Ghost size={14} /> 고스트선 저장
+                <Ghost size={14} /> 고스트선
               </button>
             </div>
           </>
@@ -282,17 +244,12 @@ export const CadCamWorkspace: React.FC<CadCamWorkspaceProps> = ({ project, onCha
                   y1={mapX(st.fromX)}
                   x2={mapZ(st.toZ)}
                   y2={mapX(st.toX)}
-                  stroke={st.mode === 'G00' ? '#f59e0b' : st.process === 'FINISH' ? '#22c55e' : '#38bdf8'}
+                  stroke={st.mode === 'G00' ? '#f59e0b' : st.process === 'FINISH' ? '#34d399' : '#38bdf8'}
                   strokeWidth={st.process === 'FINISH' ? 2.4 : 1.4}
                   strokeDasharray={st.mode === 'G00' ? '4 3' : undefined}
                 />
               ))}
-              {activeStep && (
-                <circle cx={mapZ(activeStep.toZ)} cy={mapX(activeStep.toX)} r="5" fill="#ef4444" stroke="#fff" strokeWidth="1.5" />
-              )}
-              <text x="12" y="18" fill="#f59e0b" fontSize="10">-- G00 급속</text>
-              <text x="82" y="18" fill="#38bdf8" fontSize="10">― 황삭/드릴</text>
-              <text x="155" y="18" fill="#22c55e" fontSize="10">― 정삭</text>
+              {activeStep && <circle cx={mapZ(activeStep.toZ)} cy={mapX(activeStep.toX)} r="5" fill="#f43f5e" stroke="#fff" strokeWidth="1.5" />}
             </svg>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <button className="btn btn-primary" onClick={() => setPlaying(!playing)}>
@@ -301,14 +258,7 @@ export const CadCamWorkspace: React.FC<CadCamWorkspaceProps> = ({ project, onCha
               <button className="btn" onClick={() => { setStepIdx(0); setPlaying(true); }}>
                 <RotateCcw size={14} />
               </button>
-              <input
-                type="range"
-                min={0}
-                max={nc.steps.length}
-                value={stepIdx}
-                onChange={(e) => { setPlaying(false); setStepIdx(Number(e.target.value)); }}
-                style={{ flex: 1 }}
-              />
+              <input type="range" min={0} max={nc.steps.length} value={stepIdx} onChange={(e) => { setPlaying(false); setStepIdx(Number(e.target.value)); }} style={{ flex: 1 }} />
               <span style={{ fontSize: 12, color: '#94a3b8' }}>{stepIdx}/{nc.steps.length}</span>
             </div>
           </>
@@ -332,21 +282,14 @@ export const CadCamWorkspace: React.FC<CadCamWorkspaceProps> = ({ project, onCha
             />
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               <button className={`btn ${cutMode === 'FULL' ? 'btn-primary' : ''}`} onClick={() => setCutMode('FULL')}>360°</button>
-              <button className={`btn ${cutMode === 'CUT270' ? 'btn-primary' : ''}`} onClick={() => setCutMode('CUT270')}>
-                <Scissors size={13} /> 270° 단면
-              </button>
-              <button className={`btn ${cutMode === 'HALF180' ? 'btn-primary' : ''}`} onClick={() => setCutMode('HALF180')}>
-                <Scissors size={13} /> 180° 반단면
-              </button>
-              <button className="btn" onClick={() => setShowStock(!showStock)}>
-                <Box size={13} /> 소재 {showStock ? 'ON' : 'OFF'}
-              </button>
+              <button className={`btn ${cutMode === 'CUT270' ? 'btn-primary' : ''}`} onClick={() => setCutMode('CUT270')}><Scissors size={13} /> 270°</button>
+              <button className={`btn ${cutMode === 'HALF180' ? 'btn-primary' : ''}`} onClick={() => setCutMode('HALF180')}><Scissors size={13} /> 180°</button>
+              <button className="btn" onClick={() => setShowStock(!showStock)}><Box size={13} /> 소재 {showStock ? 'ON' : 'OFF'}</button>
             </div>
           </>
         )}
       </div>
 
-      {/* 하단 컨트롤 탭 */}
       <div className="segmented">
         <button className={panelTab === 'PAD' ? 'active' : ''} onClick={() => setPanelTab('PAD')}>8방향 작도</button>
         <button className={panelTab === 'LIST' ? 'active' : ''} onClick={() => setPanelTab('LIST')}>형상 ({project.segments.length})</button>
@@ -356,14 +299,10 @@ export const CadCamWorkspace: React.FC<CadCamWorkspaceProps> = ({ project, onCha
       {panelTab === 'PAD' && (
         <div className="card">
           <div className="card-title">
-            <span>8방향 패드 작도</span>
+            <span>8방향 패드</span>
             <div style={{ display: 'flex', gap: 6 }}>
-              <button className="btn" onClick={() => onChange({ ...project, segments: project.segments.slice(0, -1) })}>
-                <Undo2 size={14} /> 취소
-              </button>
-              <button className="btn btn-danger" onClick={() => onChange({ ...project, segments: [] })}>
-                <Trash2 size={14} /> 초기화
-              </button>
+              <button className="btn" onClick={() => onChange({ ...project, segments: project.segments.slice(0, -1) })}><Undo2 size={14} /> 취소</button>
+              <button className="btn btn-danger" onClick={() => onChange({ ...project, segments: [] })}><Trash2 size={14} /> 비우기</button>
             </div>
           </div>
 
@@ -380,8 +319,8 @@ export const CadCamWorkspace: React.FC<CadCamWorkspaceProps> = ({ project, onCha
           </div>
 
           <div className="grid-2">
-            <div className="field"><label>목표 직경 X (mm)</label><input type="number" step="0.5" value={stepX} onChange={(e) => setStepX(e.target.value)} /></div>
-            <div className="field"><label>목표 위치 Z (mm)</label><input type="number" step="0.5" value={stepZ} onChange={(e) => setStepZ(e.target.value)} /></div>
+            <div className="field"><label>목표 X (직경)</label><input type="number" step="0.5" value={stepX} onChange={(e) => setStepX(e.target.value)} /></div>
+            <div className="field"><label>목표 Z</label><input type="number" step="0.5" value={stepZ} onChange={(e) => setStepZ(e.target.value)} /></div>
             {padDir === 'ARC' ? (
               <>
                 <div className="field">
@@ -391,41 +330,30 @@ export const CadCamWorkspace: React.FC<CadCamWorkspaceProps> = ({ project, onCha
                     <option value="ARC_CW">G02 (시계)</option>
                   </select>
                 </div>
-                <div className="field"><label>원호 R (mm)</label><input type="number" step="0.5" value={arcR} onChange={(e) => setArcR(e.target.value)} /></div>
+                <div className="field"><label>원호 R</label><input type="number" step="0.5" value={arcR} onChange={(e) => setArcR(e.target.value)} /></div>
               </>
             ) : (
               <>
-                <div className="field"><label>끝점 모따기 C</label><input type="number" step="0.5" value={cornerC} onChange={(e) => setCornerC(e.target.value)} /></div>
-                <div className="field"><label>끝점 라운드 R</label><input type="number" step="0.5" value={cornerR} onChange={(e) => setCornerR(e.target.value)} /></div>
+                <div className="field"><label>코너 C</label><input type="number" step="0.5" value={cornerC} onChange={(e) => setCornerC(e.target.value)} /></div>
+                <div className="field"><label>코너 R</label><input type="number" step="0.5" value={cornerR} onChange={(e) => setCornerR(e.target.value)} /></div>
               </>
             )}
           </div>
 
-          <button className="btn btn-primary" style={{ width: '100%', marginTop: 12, padding: 12 }} onClick={addSegment}>
-            <Plus size={16} /> 형상 추가
+          <button className="btn btn-primary" style={{ width: '100%', marginTop: 10, padding: 11 }} onClick={addSegment}>
+            <Plus size={15} /> 형상 추가
           </button>
         </div>
       )}
 
       {panelTab === 'LIST' && (
         <div className="card">
-          <div className="card-title">작도된 세그먼트 ({project.segments.length}개)</div>
+          <div className="card-title">세그먼트 목록 ({project.segments.length})</div>
           <div className="seg-list">
             {project.segments.map((s, idx) => (
               <div className="seg-item" key={s.id}>
-                <span>
-                  #{idx + 1} [{s.type === 'LINE' ? 'G01' : s.type === 'ARC_CW' ? 'G02' : 'G03'}] X{s.x} Z{s.z}
-                  {s.radius ? ` R${s.radius}` : ''}
-                  {s.cornerC ? ` ,C${s.cornerC}` : ''}
-                  {s.cornerR ? ` ,R${s.cornerR}` : ''}
-                </span>
-                <button
-                  className="btn btn-danger"
-                  style={{ padding: '4px 8px' }}
-                  onClick={() => onChange({ ...project, segments: project.segments.filter((x) => x.id !== s.id) })}
-                >
-                  삭제
-                </button>
+                <span>#{idx + 1} [{s.type === 'LINE' ? 'G01' : s.type === 'ARC_CW' ? 'G02' : 'G03'}] X{s.x} Z{s.z}</span>
+                <button className="btn btn-danger" style={{ padding: '4px 8px' }} onClick={() => onChange({ ...project, segments: project.segments.filter((x) => x.id !== s.id) })}>삭제</button>
               </div>
             ))}
           </div>
@@ -435,41 +363,33 @@ export const CadCamWorkspace: React.FC<CadCamWorkspaceProps> = ({ project, onCha
       {panelTab === 'CAM' && (
         <>
           <div className="card">
-            <div className="card-title">소재 · 공정 설정</div>
+            <div className="card-title">소재 · 공정 배치</div>
             <div className="grid-3" style={{ marginBottom: 10 }}>
-              <div className="field"><label>소재 외경</label><input type="number" value={project.stockDia} onChange={(e) => onChange({ ...project, stockDia: parseFloat(e.target.value) || 50 })} /></div>
-              <div className="field"><label>소재 길이</label><input type="number" value={project.stockLen} onChange={(e) => onChange({ ...project, stockLen: parseFloat(e.target.value) || 60 })} /></div>
-              <div className="field"><label>정삭 노즈 R</label><input type="number" step="0.2" value={project.noseR} onChange={(e) => onChange({ ...project, noseR: parseFloat(e.target.value) || 0.4 })} /></div>
+              <div className="field"><label>소재 Ø</label><input type="number" value={project.stockDia} onChange={(e) => onChange({ ...project, stockDia: parseFloat(e.target.value) || 50 })} /></div>
+              <div className="field"><label>소재 L</label><input type="number" value={project.stockLen} onChange={(e) => onChange({ ...project, stockLen: parseFloat(e.target.value) || 60 })} /></div>
+              <div className="field"><label>노즈 R</label><input type="number" step="0.2" value={project.noseR} onChange={(e) => onChange({ ...project, noseR: parseFloat(e.target.value) || 0.4 })} /></div>
             </div>
-
             <div className="field" style={{ marginBottom: 10 }}>
-              <label>피삭재 (추천 절삭조건 자동 반영)</label>
+              <label>피삭재</label>
               <select value={project.materialId} onChange={(e) => onChange({ ...project, materialId: e.target.value })}>
-                {MATERIAL_PRESETS.map((m) => (
-                  <option key={m.id} value={m.id}>{m.name} (Vc {m.vcTurning})</option>
-                ))}
+                {MATERIAL_PRESETS.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
               </select>
             </div>
-
-            <div className="toggle-row"><span>1. 단면 가공 (Facing)</span><input type="checkbox" checked={project.useFacing} onChange={(e) => onChange({ ...project, useFacing: e.target.checked })} /></div>
-            <div className="toggle-row"><span>2. 드릴링 (G83, Ø{project.drillDia} Z{project.drillDepth})</span><input type="checkbox" checked={project.useDrill} onChange={(e) => onChange({ ...project, useDrill: e.target.checked })} /></div>
-            <div className="toggle-row"><span>3. 외경 황삭(G71) & 정삭(G70)</span><input type="checkbox" checked={project.useRoughFinish} onChange={(e) => onChange({ ...project, useRoughFinish: e.target.checked })} /></div>
-            <div className="toggle-row"><span>4. 외경 홈가공 (G75, Z{project.grooveZ})</span><input type="checkbox" checked={project.useGroove} onChange={(e) => onChange({ ...project, useGroove: e.target.checked })} /></div>
-
-            <div className="result-grid" style={{ marginTop: 12 }}>
-              <div className="stat-box"><div className="stat-label">추천 Vc / 정삭 F</div><div className="stat-value">{nc.vc} / F{nc.feedFinish}</div></div>
-              <div className="stat-box"><div className="stat-label">이론 조도 (Ra)</div><div className="stat-value">{nc.raEstimate} μm</div></div>
+            <div className="toggle-row"><span>1. 단면 가공</span><input type="checkbox" checked={project.useFacing} onChange={(e) => onChange({ ...project, useFacing: e.target.checked })} /></div>
+            <div className="toggle-row"><span>2. 드릴링 (G83)</span><input type="checkbox" checked={project.useDrill} onChange={(e) => onChange({ ...project, useDrill: e.target.checked })} /></div>
+            <div className="toggle-row"><span>3. 외경 황삭/정삭 (G71/G70)</span><input type="checkbox" checked={project.useRoughFinish} onChange={(e) => onChange({ ...project, useRoughFinish: e.target.checked })} /></div>
+            <div className="toggle-row"><span>4. 외경 홈가공 (G75)</span><input type="checkbox" checked={project.useGroove} onChange={(e) => onChange({ ...project, useGroove: e.target.checked })} /></div>
+            <div className="result-grid" style={{ marginTop: 10 }}>
+              <div className="stat-box"><div className="stat-label">추천 Vc / F</div><div className="stat-value">{nc.vc} / F{nc.feedFinish}</div></div>
+              <div className="stat-box"><div className="stat-label">이론 조도 Ra</div><div className="stat-value">{nc.raEstimate} μm</div></div>
             </div>
           </div>
 
           <div className="card">
             <div className="card-title">
-              <span>일괄 FANUC NC 코드</span>
-              <button
-                className="btn btn-primary"
-                onClick={() => { navigator.clipboard?.writeText(nc.gcode); setCopied(true); setTimeout(() => setCopied(false), 1500); }}
-              >
-                <Copy size={14} /> {copied ? '복사됨!' : '전체 복사'}
+              <span>일괄 FANUC NC 프로그램</span>
+              <button className="btn btn-primary" onClick={() => { navigator.clipboard?.writeText(nc.gcode); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
+                <Copy size={13} /> {copied ? '복사됨!' : '전체 복사'}
               </button>
             </div>
             <div className="gcode-box">{nc.gcode}</div>
