@@ -1157,3 +1157,83 @@ body {
 .ul-field.auto-filled input {
   color: #34d399;
 }
+
+/* Built-in CNC Custom Numeric Keypad (v8.1) */
+.app-shell.keypad-open {
+  padding-bottom: 265px;
+}
+
+.cnc-keypad {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 150;
+  background: #0b1018;
+  border-top: 1.5px solid #334155;
+  padding: 10px 10px calc(12px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.65);
+}
+
+.cnc-keypad-grid {
+  max-width: 520px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.kp-btn {
+  height: 52px;
+  border-radius: 11px;
+  border: 1px solid #2c384b;
+  background: #1a2332;
+  color: #f8fafc;
+  font-size: 21px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.kp-btn:active {
+  background: #334155;
+  transform: scale(0.97);
+}
+
+.kp-fn {
+  background: #232f42;
+  color: #cbd5e1;
+}
+
+.kp-minus {
+  background: rgba(244, 63, 94, 0.22);
+  border-color: #f43f5e;
+  color: #fda4af;
+  font-size: 26px;
+}
+
+.kp-clear {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: #f59e0b;
+  color: #fcd34d;
+  font-size: 18px;
+}
+
+.kp-next {
+  background: #1e3a5f;
+  border-color: #38bdf8;
+  color: #bae6fd;
+  font-size: 14px;
+}
+
+.kp-done {
+  background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+  border-color: #34d399;
+  color: #ffffff;
+  font-size: 15px;
+}

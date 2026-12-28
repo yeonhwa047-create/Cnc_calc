@@ -44,7 +44,7 @@ export const ThreadView: React.FC = () => {
               <option value="G92">FANUC G92</option>
             </select>
           </div>
-          <div className="field"><label>나사 끝 Z</label><input type="number" value={zEnd} onChange={(e) => setZEnd(e.target.value)} /></div>
+          <div className="field"><label>나사 끝 Z</label><input type="text" inputMode="none" value={zEnd} onChange={(e) => setZEnd(e.target.value)} /></div>
         </div>
       </div>
 

@@ -38,10 +38,10 @@ export const TriangleView: React.FC = () => {
         </svg>
 
         <div className="grid-2">
-          <div className="ul-field"><span>밑변 Z</span><input type="number" value={baseZ} onChange={(e) => setBaseZ(e.target.value)} /></div>
-          <div className="ul-field"><span>높이 R</span><input type="number" value={heightR} onChange={(e) => setHeightR(e.target.value)} /></div>
-          <div className="ul-field"><span>빗변</span><input type="number" value={hypo} onChange={(e) => setHypo(e.target.value)} /></div>
-          <div className="ul-field"><span>편각 θ</span><input type="number" value={angle} onChange={(e) => setAngle(e.target.value)} /></div>
+          <div className="ul-field"><span>밑변 Z</span><input type="text" inputMode="none" value={baseZ} onChange={(e) => setBaseZ(e.target.value)} /></div>
+          <div className="ul-field"><span>높이 R</span><input type="text" inputMode="none" value={heightR} onChange={(e) => setHeightR(e.target.value)} /></div>
+          <div className="ul-field"><span>빗변</span><input type="text" inputMode="none" value={hypo} onChange={(e) => setHypo(e.target.value)} /></div>
+          <div className="ul-field"><span>편각 θ</span><input type="text" inputMode="none" value={angle} onChange={(e) => setAngle(e.target.value)} /></div>
         </div>
       </div>
 

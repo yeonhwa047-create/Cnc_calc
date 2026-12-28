@@ -543,15 +543,15 @@ export const TaperView: React.FC<TaperViewProps> = ({ unit, onRegisterBack }) =>
               <span className="pt-label" style={{ color: '#facc15' }}>T1</span>
               <div className={`ul-field ${autoField === 't1x' ? 'auto-filled' : ''}`}>
                 <span>X</span>
-                <input type="number" step="any" placeholder="작은 값" value={t1x} onChange={(e) => onCoordChange('t1x', e.target.value)} />
+                <input type="text" inputMode="none" placeholder="작은 값" value={t1x} onChange={(e) => onCoordChange('t1x', e.target.value)} />
               </div>
               <div className={`ul-field ${autoField === 't1z' ? 'auto-filled' : ''}`}>
                 <span>Z</span>
-                <input type="number" step="any" placeholder="0" value={t1z} onChange={(e) => onCoordChange('t1z', e.target.value)} />
+                <input type="text" inputMode="none" placeholder="0" value={t1z} onChange={(e) => onCoordChange('t1z', e.target.value)} />
               </div>
               <div className="ul-field">
                 <span>R</span>
-                <input type="number" step="any" placeholder="-" value={t1r} onChange={(e) => setT1r(cleanUnsignedNum(e.target.value))} />
+                <input type="text" inputMode="none" placeholder="-" value={t1r} onChange={(e) => setT1r(cleanUnsignedNum(e.target.value))} />
               </div>
             </div>
 
@@ -559,24 +559,24 @@ export const TaperView: React.FC<TaperViewProps> = ({ unit, onRegisterBack }) =>
               <span className="pt-label" style={{ color: '#38bdf8' }}>T2</span>
               <div className={`ul-field ${autoField === 't2x' ? 'auto-filled' : ''}`}>
                 <span>X</span>
-                <input type="number" step="any" placeholder="큰 값" value={t2x} onChange={(e) => onCoordChange('t2x', e.target.value)} />
+                <input type="text" inputMode="none" placeholder="큰 값" value={t2x} onChange={(e) => onCoordChange('t2x', e.target.value)} />
               </div>
               <div className={`ul-field ${autoField === 't2z' ? 'auto-filled' : ''}`}>
                 <span>Z</span>
-                <input type="number" step="any" placeholder="-값 입력" value={t2z} onChange={(e) => onCoordChange('t2z', e.target.value)} />
+                <input type="text" inputMode="none" placeholder="-값 입력" value={t2z} onChange={(e) => onCoordChange('t2z', e.target.value)} />
               </div>
               <div className="ul-field">
                 <span>R</span>
-                <input type="number" step="any" placeholder="-" value={t2r} onChange={(e) => setT2r(cleanUnsignedNum(e.target.value))} />
+                <input type="text" inputMode="none" placeholder="-" value={t2r} onChange={(e) => setT2r(cleanUnsignedNum(e.target.value))} />
               </div>
             </div>
 
             {isDouble && (
               <div className="inline-row">
                 <span className="pt-label" style={{ color: '#c084fc' }}>T3</span>
-                <div className="ul-field"><span>X</span><input type="number" step="any" placeholder="끝 X" value={t3x} onChange={(e) => setT3x(cleanUnsignedNum(e.target.value))} /></div>
-                <div className="ul-field"><span>Z</span><input type="number" step="any" placeholder="-값 입력" value={t3z} onChange={(e) => setT3z(cleanSignedNum(e.target.value))} /></div>
-                <div className="ul-field"><span>R</span><input type="number" step="any" placeholder="-" /></div>
+                <div className="ul-field"><span>X</span><input type="text" inputMode="none" placeholder="끝 X" value={t3x} onChange={(e) => setT3x(cleanUnsignedNum(e.target.value))} /></div>
+                <div className="ul-field"><span>Z</span><input type="text" inputMode="none" placeholder="-값 입력" value={t3z} onChange={(e) => setT3z(cleanSignedNum(e.target.value))} /></div>
+                <div className="ul-field"><span>R</span><input type="text" inputMode="none" placeholder="-" /></div>
               </div>
             )}
 
@@ -584,15 +584,15 @@ export const TaperView: React.FC<TaperViewProps> = ({ unit, onRegisterBack }) =>
               <div className="inline-row-3">
                 <div className="ul-field">
                   <span style={{ color: '#facc15' }}>각도</span>
-                  <input type="number" step="any" placeholder="45" value={angle} onChange={(e) => onAngleChange(e.target.value)} />
+                  <input type="text" inputMode="none" placeholder="45" value={angle} onChange={(e) => onAngleChange(e.target.value)} />
                 </div>
                 <div className="ul-field">
                   <span>길이</span>
-                  <input type="number" step="any" placeholder="Z ↔" value={lenZ} onChange={(e) => onLenZChange(e.target.value)} />
+                  <input type="text" inputMode="none" placeholder="Z ↔" value={lenZ} onChange={(e) => onLenZChange(e.target.value)} />
                 </div>
                 <div className="ul-field">
                   <span>X(H)</span>
-                  <input type="number" step="any" placeholder="X ↕" value={lenX} onChange={(e) => onLenXChange(e.target.value)} />
+                  <input type="text" inputMode="none" placeholder="X ↕" value={lenX} onChange={(e) => onLenXChange(e.target.value)} />
                 </div>
               </div>
             )}
@@ -602,8 +602,7 @@ export const TaperView: React.FC<TaperViewProps> = ({ unit, onRegisterBack }) =>
                 <input type="checkbox" checked={useMargin} onChange={(e) => setUseMargin(e.target.checked)} />
                 Z 여유
                 <input
-                  type="number" step="any"
-                 
+                  type="text" inputMode="none"
                   value={zMargin}
                   onChange={(e) => setZMargin(cleanSignedNum(e.target.value))}
                   style={{ width: 46, background: 'transparent', border: 'none', borderBottom: '1px solid #64748b', color: '#fff', textAlign: 'center', fontWeight: 700 }}
@@ -617,7 +616,7 @@ export const TaperView: React.FC<TaperViewProps> = ({ unit, onRegisterBack }) =>
 
               <div className="ul-field" style={{ width: 92 }}>
                 <span style={{ color: '#fff' }}>NOSE R</span>
-                <input type="number" step="any" value={noseR} onChange={(e) => setNoseR(cleanUnsignedNum(e.target.value))} />
+                <input type="text" inputMode="none" value={noseR} onChange={(e) => setNoseR(cleanUnsignedNum(e.target.value))} />
               </div>
             </div>
 

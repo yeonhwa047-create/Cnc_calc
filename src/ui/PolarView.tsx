@@ -39,10 +39,10 @@ export const PolarView: React.FC = () => {
               <option value="8">8각형 (Octagon)</option>
             </select>
           </div>
-          <div className="field"><label>대변 폭 S (mm)</label><input type="number" value={flats} onChange={(e) => setFlats(e.target.value)} /></div>
-          <div className="field"><label>엔드밀 직경</label><input type="number" value={toolDia} onChange={(e) => setToolDia(e.target.value)} /></div>
-          <div className="field"><label>가공 깊이 Z</label><input type="number" value={zDepth} onChange={(e) => setZDepth(e.target.value)} /></div>
-          <div className="field" style={{ gridColumn: '1 / -1' }}><label>이송 F (mm/min)</label><input type="number" value={feed} onChange={(e) => setFeed(e.target.value)} /></div>
+          <div className="field"><label>대변 폭 S (mm)</label><input type="text" inputMode="none" value={flats} onChange={(e) => setFlats(e.target.value)} /></div>
+          <div className="field"><label>엔드밀 직경</label><input type="text" inputMode="none" value={toolDia} onChange={(e) => setToolDia(e.target.value)} /></div>
+          <div className="field"><label>가공 깊이 Z</label><input type="text" inputMode="none" value={zDepth} onChange={(e) => setZDepth(e.target.value)} /></div>
+          <div className="field" style={{ gridColumn: '1 / -1' }}><label>이송 F (mm/min)</label><input type="text" inputMode="none" value={feed} onChange={(e) => setFeed(e.target.value)} /></div>
         </div>
       </div>
 
