@@ -254,7 +254,7 @@ export const App: React.FC = () => {
       {showHelp && (
         <div className="modal-backdrop" onClick={() => setShowHelp(false)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <h3 style={{ marginTop: 0, color: '#38bdf8' }}>Open CNC Calc v8.1 (MIT)</h3>
+            <h3 style={{ marginTop: 0, color: '#38bdf8' }}>Open CNC Calc v8.2 (MIT)</h3>
             <p style={{ fontSize: 13, color: 'var(--muted)', lineHeight: 1.6 }}>
               • 앱 자체 CNC 전용 숫자 키패드(0~9, ., -, C, 다음, 완료)가 내장되어 기종과 무관하게 음수(-)를 바로 입력할 수 있습니다.<br />
               • <b>안전 주의:</b> 생성된 보정 좌표와 FANUC G코드는 실제 가공 전 반드시 시뮬레이션 및 드라이런(Dry Run)으로 확인하세요.
